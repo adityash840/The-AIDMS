@@ -38,8 +38,10 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 5. Rahul unticks a safety item → must acknowledge the risk → **Approve** → hotspots turn green → job card `JC-…` with ETA.
 6. **EV bridge** (visit page → "Upgrade opportunity"): fuel ₹2,625/mo → charging ₹288/mo, so he **saves ₹2,337/mo against a ₹2,272 EMI**, the switch pays for itself. Suggested bike: the **red Ola S1 X sitting 68 days**. "Write pitch" → Claude writes talking points + Marathi WhatsApp; Rahul also sees a green "Thinking of going electric?" card on his phone → taps "I'm interested" → hot lead for Sachin (Marathi, EV-trained).
 7. **Inventory** → red S1 X: live ₹ counter ticking, "x% of the margin already gone" → **Find buyers**: Claude ranks Varun first (lost only because red wasn't in stock, no discount needed), Deepak (EMI concern, ₹1,600 offer within the code cap), Rahul (in the bay right now), each with a personal opener in their language → WhatsApp / Add to pipeline.
+7b. **Voice-to-CRM** (🎙 *Voice capture* in the header, any page): say *"Abhi Ramesh Jadhav aaye the, unko Jupiter chahiye blue colour mein, budget 80 hazaar, wife ke liye office commute roz 25 km, purana 2017 Activa exchange, kal subah 11 baje test ride, number 98765 43210, Marathi bolte hain"* → Claude fills name, phone, Marathi, Starlight Blue Jupiter, ₹80k, 750 km/mo, trade-in, test ride tomorrow 11:00 → pick the in-stock bike → **Save** → customer + HOT lead + test ride + voice note in the timeline. On the lead page, **AI coach** scores it (~72, hot) and drafts a Marathi WhatsApp ("bring your wife, she's the rider, and the Activa RC").
 8. **AI agents** → Run coordinator: "Sachin, meet Rahul in the lounge", PDI for Ananya's delivery, HSRP fitment call for Meera… → approve.
 9. **OEM**: Priya's in-warranty Apache fork seals → ₹0 to her → **Warranty claims** → "Write 3C claim": Claude's audit flags missing photo + undocumented tube check (risk 65%) → Attach photo → 41% → Submit.
+
 ## Timeline
 | Time | Build |
 |---|---|
