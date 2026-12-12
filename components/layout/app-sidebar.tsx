@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Bike, Box, ClipboardCheck, Gauge, MessageSquareWarning, Settings, ShieldCheck, Smartphone, Users, Wrench,
+  Bike, Bot, Box, ClipboardCheck, Factory, Gauge, MessageSquareWarning, PackageCheck, Settings, ShieldCheck, Smartphone, Users, Wrench,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -11,12 +11,20 @@ import {
 } from "@/components/ui/sidebar";
 
 const NAV = [
-  { label: "Overview", items: [{ href: "/", label: "Dashboard", icon: Gauge }] },
+  {
+    label: "Overview",
+    items: [
+      { href: "/", label: "Dashboard", icon: Gauge },
+      { href: "/agents", label: "AI agents", icon: Bot },
+    ],
+  },
   {
     label: "Sales",
     items: [
       { href: "/inventory", label: "Inventory", icon: Bike },
       { href: "/leads", label: "Leads", icon: Users },
+      { href: "/bookings", label: "Bookings", icon: PackageCheck },
+      { href: "/purchase-orders", label: "OEM orders", icon: Factory },
     ],
   },
   {
