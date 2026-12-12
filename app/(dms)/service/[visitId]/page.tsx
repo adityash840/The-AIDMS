@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeft, ExternalLink, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
 import { GridSkeleton } from "@/components/layout/page-shell";
+import { DraftClaimButton } from "@/components/service/claim-actions";
 import { InspectionForm } from "@/components/service/inspection-form";
 import { FixButton, ReinspectButton, SendQuoteButton, StatusButton } from "@/components/service/quote-actions";
 import { Badge } from "@/components/ui/badge";
@@ -131,7 +132,7 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-medium">{f.title}</p>
                         <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-semibold", SEVERITY_UI[f.severity].chip)}>{SEVERITY_UI[f.severity].label}</span>
-                        {f.coverage === "WARRANTY" && <Badge variant="secondary">Warranty</Badge>}
+                        {f.coverage === "WARRANTY" && <><Badge variant="secondary">Warranty</Badge><DraftClaimButton findingId={f.id} /></>}
                       </div>
                       <p className="text-sm text-muted-foreground">{f.mechanic_note}</p>
                     </div>
