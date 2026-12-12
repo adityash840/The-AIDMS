@@ -12,7 +12,7 @@ type Step = { t: string; kind: "info" | "signal" | "ai" | "done" | "error"; text
 const KIND_STYLE: Record<Step["kind"], { icon: typeof Play; className: string }> = {
   info: { icon: Search, className: "text-slate-300" },
   signal: { icon: Search, className: "text-sky-300" },
-  ai: { icon: Sparkles, className: "text-violet-300" },
+  ai: { icon: Sparkles, className: "text-orange-300" },
   done: { icon: CheckCircle2, className: "text-emerald-300" },
   error: { icon: AlertTriangle, className: "text-amber-300" },
 };

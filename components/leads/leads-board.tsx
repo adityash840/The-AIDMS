@@ -18,7 +18,7 @@ const STAGES = [
   { id: "NEGOTIATION", label: "Negotiation" }, { id: "WON", label: "Won" }, { id: "LOST", label: "Lost" },
 ] as const;
 const SOURCE: Record<string, { label: string; icon: typeof Mic; cls: string }> = {
-  VOICE: { label: "Voice", icon: Mic, cls: "bg-violet-500/10 text-violet-700 dark:text-violet-300" },
+  VOICE: { label: "Voice", icon: Mic, cls: "bg-ember/10 text-orange-800 dark:text-orange-300" },
   SERVICE_BRIDGE: { label: "Service → sales", icon: Zap, cls: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
   MATCHMAKING: { label: "Find buyers", icon: Bike, cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400" },
   WALK_IN: { label: "Walk-in", icon: Users, cls: "bg-muted text-muted-foreground" },

@@ -80,7 +80,7 @@ await step("Dashboard + AI briefing", async () => {
   await page.goto(BASE);
   await page.getByText("Needs your attention").waitFor();
   await page.locator("ol li a").first().waitFor({ timeout: AI }); // briefing bullets streamed in
-  return (await page.locator("p.text-base.font-medium").first().textContent())?.slice(0, 120);
+  return (await page.locator("p.font-heading").first().textContent())?.slice(0, 120);
 });
 
 // ---------------------------------------------------------------- 2. inspection

@@ -183,7 +183,7 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
                         <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-semibold", ui.chip)}>{s(`severity.${f.severity}`)}</span>
                         {f.safety && <span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[11px]"><ShieldCheck className="size-3" /> safety</span>}
-                        {disp && <span className="rounded bg-violet-500/10 px-1.5 py-0.5 text-[11px] font-medium text-violet-700 dark:text-violet-300">{s(`approve.dispute.status.${disp.status}`)}</span>}
+                        {disp && <span className="rounded bg-ember/10 px-1.5 py-0.5 text-[11px] font-medium text-orange-800 dark:text-orange-300">{s(`approve.dispute.status.${disp.status}`)}</span>}
                       </div>
                       <p className="mt-2 text-sm">{f.explanation}</p>
                       <div className="mt-2 grid gap-1.5 text-sm">
@@ -191,7 +191,7 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
                         {f.delay && <p className="rounded-lg bg-amber-500/5 px-2.5 py-1.5"><span className="font-medium text-amber-700 dark:text-amber-400">{s("approve.delay")}: </span>{f.delay}</p>}
                       </div>
                       {disp?.reply && (
-                        <p className="mt-2 rounded-lg bg-violet-500/10 px-2.5 py-1.5 text-sm"><span className="font-medium">{s("approve.dispute.reply")}: </span>{disp.reply}</p>
+                        <p className="mt-2 rounded-lg border-l-2 border-ember bg-ember/5 px-2.5 py-1.5 text-sm"><span className="font-medium">{s("approve.dispute.reply")}: </span>{disp.reply}</p>
                       )}
                       <div className="mt-3 flex items-center justify-between">
                         <button onClick={() => setOpen((o) => { const n = new Set(o); if (n.has(f.id)) n.delete(f.id); else n.add(f.id); return n; })} className="inline-flex items-center gap-1 text-sm font-medium text-primary">

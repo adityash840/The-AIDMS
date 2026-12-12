@@ -114,7 +114,8 @@ export async function extractVoiceLead(transcript: string) {
   const now = new Date();
   const lead = await structured({
     system: `You turn a salesperson's spoken note (English, Hindi, Marathi or a mix, possibly with speech-recognition errors) into a clean CRM record for an Indian two-wheeler dealership.
-Only fill what was actually said; use null when unknown. Map bikes to the exact catalogue model names. Resolve relative dates ("kal", "Saturday", "next week") against today's date and time in India.`,
+Only fill what was actually said; use null when unknown. Map bikes to the exact catalogue model names.
+Hindi/Marathi filler and time words are never part of a name: abhi (just now), kal (tomorrow/yesterday), aaj (today), bhai, ji, sir, madam, saheb, ek, wo, ye. "Abhi Ramesh Jadhav aaye the" means the customer is "Ramesh Jadhav". Resolve relative dates ("kal", "Saturday", "next week") against today's date and time in India.`,
     prompt: JSON.stringify({
       now_ist: now.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "long", year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }),
       catalogue: catalogue.map((c) => ({ brand: c.brand, model: c.model, type: c.vehicle_type, fuel: c.fuel_type, colors: c.colors.split(",") })),

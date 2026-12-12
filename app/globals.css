@@ -36,6 +36,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-ember: var(--ember);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -50,14 +51,15 @@
 }
 
 :root {
+  --ember: oklch(0.68 0.19 42);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.511 0.262 276.966);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.38 0.075 205);
+  --primary-foreground: oklch(0.985 0.008 85);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -67,7 +69,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: oklch(0.68 0.19 42);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -76,8 +78,8 @@
   --radius: 0.625rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.511 0.262 276.966);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.38 0.075 205);
+  --sidebar-primary-foreground: oklch(0.985 0.008 85);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
@@ -85,14 +87,15 @@
 }
 
 .dark {
+  --ember: oklch(0.74 0.17 48);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.673 0.182 276.935);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.72 0.11 195);
+  --primary-foreground: oklch(0.2 0.03 210);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
@@ -102,7 +105,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --ring: oklch(0.72 0.17 45);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -110,8 +113,8 @@
   --chart-5: oklch(0.269 0 0);
   --sidebar: oklch(0.205 0 0);
   --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.72 0.11 195);
+  --sidebar-primary-foreground: oklch(0.2 0.03 210);
   --sidebar-accent: oklch(0.269 0 0);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
@@ -139,7 +142,7 @@
   h1 { font-weight: 650; }
   p { text-wrap: pretty; }
   .tabular-nums, [data-slot="card-title"] { font-variant-numeric: tabular-nums; }
-  ::selection { background: color-mix(in oklch, var(--primary) 22%, transparent); }
+  ::selection { background: color-mix(in oklch, var(--ember) 28%, transparent); }
 }
 /* Chart palette: reference categorical slots 1-4, light + dark steps (validated) */
 .viz-root {
@@ -165,8 +168,8 @@
 .app-canvas {
   background-color: var(--background);
   background-image:
-    radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklch, var(--primary) 9%, transparent), transparent 70%),
-    radial-gradient(40rem 24rem at -10% 10%, color-mix(in oklch, oklch(0.75 0.15 200) 7%, transparent), transparent 70%),
+    radial-gradient(60rem 30rem at 88% -12%, color-mix(in oklch, var(--ember) 9%, transparent), transparent 70%),
+    radial-gradient(44rem 26rem at -8% 8%, color-mix(in oklch, var(--primary) 8%, transparent), transparent 70%),
     linear-gradient(to right, color-mix(in oklch, var(--foreground) 3.5%, transparent) 1px, transparent 1px),
     linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 3.5%, transparent) 1px, transparent 1px);
   background-size: auto, auto, 48px 48px, 48px 48px;
@@ -196,7 +199,7 @@
 .lift { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.35s ease; }
 .lift:hover {
   transform: translateY(-3px);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 12px 32px -12px color-mix(in oklch, var(--primary) 35%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 14px 34px -14px color-mix(in oklch, oklch(0.3 0.05 210) 45%, transparent);
 }
 
 /* AI surfaces: slowly rotating gradient border */
@@ -213,7 +216,7 @@
   z-index: -1;
   border-radius: inherit;
   padding: 1.5px;
-  background: conic-gradient(from var(--ai-angle), oklch(0.62 0.22 277), oklch(0.72 0.16 200), oklch(0.75 0.17 330), oklch(0.62 0.22 277));
+  background: conic-gradient(from var(--ai-angle), var(--ember), oklch(0.82 0.15 75), oklch(0.55 0.09 200), oklch(0.4 0.07 210), var(--ember));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -236,10 +239,15 @@
 /* Hero gradient that drifts (customer pages) */
 @keyframes drift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
 .hero-gradient {
-  background: linear-gradient(120deg, oklch(0.45 0.24 277), oklch(0.5 0.2 255), oklch(0.42 0.2 300), oklch(0.47 0.23 270));
-  background-size: 240% 240%;
-  animation: drift 14s ease-in-out infinite;
+  background-color: oklch(0.27 0.05 212);
+  background-image:
+    radial-gradient(34rem 20rem at var(--heat-x, 85%) 105%, color-mix(in oklch, var(--ember) 70%, transparent), transparent 62%),
+    radial-gradient(28rem 16rem at 5% -20%, oklch(0.5 0.09 195 / 0.55), transparent 70%),
+    linear-gradient(160deg, oklch(0.24 0.045 215), oklch(0.32 0.065 205) 60%, oklch(0.36 0.07 198));
+  animation: heat 12s ease-in-out infinite;
 }
+@property --heat-x { syntax: "<percentage>"; inherits: false; initial-value: 85%; }
+@keyframes heat { 0%, 100% { --heat-x: 85%; } 50% { --heat-x: 25%; } }
 
 @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-8deg); } }
 

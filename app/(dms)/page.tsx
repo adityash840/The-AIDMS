@@ -50,9 +50,9 @@ async function Dashboard() {
 
       {/* Briefing + attention */}
       <div className="stagger grid gap-4 lg:grid-cols-5">
-        <Card className="ai-glow bg-gradient-to-br from-primary/[0.07] via-background to-background ring-0 lg:col-span-3">
+        <Card className="ai-glow bg-gradient-to-br from-ember/[0.07] via-background to-background ring-0 lg:col-span-3">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> {hour < 12 ? "Morning" : "Today's"} briefing</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-ember" /> {hour < 12 ? "Morning" : "Today's"} briefing</CardTitle>
             <CardDescription>Written by Claude from today&apos;s numbers across sales, service and stock.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -175,7 +175,7 @@ async function Briefing() {
           {b.bullets.map((x, i) => (
             <li key={i}>
               <Link href={x.href} className="group flex items-start gap-3 rounded-lg p-2 -mx-2 hover:bg-background/80">
-                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">{i + 1}</span>
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-ember text-[11px] font-semibold text-white">{i + 1}</span>
                 <span className="text-sm">{x.text}</span>
                 <ArrowRight className="ml-auto mt-0.5 size-4 shrink-0 text-muted-foreground opacity-0 transition group-hover:opacity-100" />
               </Link>
