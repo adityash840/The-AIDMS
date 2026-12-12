@@ -29,18 +29,43 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 
 **Cut order if behind:** what-if slider → visit Q&A chat → 3D fly-to/X-ray → matchmaking messages → AI accessory picks.
 
-## Demo story: Rahul's 6-year-old Pulsar (`visit_rahul`, token `rahul-demo`)
-1. **Service bay → Rahul's Pulsar** (`/service/visit_rahul`). Flag: front brake *Critical*, chain, forks, rear tyre, clutch cable, engine *Attn*. Speak or type: *"Front pad khatam, chain sprocket kit change, fork seal leak, rear tyre crack, clutch cable frayed. Engine oil kaala hai, engine flush bhi kar do."* → **Analyse with AI** (core findings first; translations + accessory picks finish in the background before you press Send).
-   - Claude **refuses the engine flush**: history shows an oil change 50 days ago, so it's a ₹0 advisory. *The AI protects the customer, not just the dealer.*
-2. **Fairness check** flags the clutch cable at ₹320 vs OEM list ₹260 (+23%) → **Use list price** → **Send to customer** (WhatsApp pre-written in Marathi).
-3. **Rahul's phone** (`/approve/rahul-demo`, opens in मराठी): bike diagram with pulsing hotspots, health 40 → after repairs, every line with list price ✓ and standard time ✓, "cost of waiting", Claude-picked accessories (gloves for December).
-4. He taps **Question this charge** on the rear tyre ("replaced last year"). `/disputes`: Claude says **charge is fair**, with evidence (fitted at 33,000 km, now 48,500; list price; std time) and a polite Marathi reply → **Resolve & reply**. *(For a dispute that changes the quote, pick "Remove item" or "Price → OEM list" → v2 with an itemised diff on the customer's page.)*
-5. Rahul unticks a safety item → must acknowledge the risk → **Approve** → hotspots turn green → job card `JC-…` with ETA.
-6. **EV bridge** (visit page → "Upgrade opportunity"): fuel ₹2,625/mo → charging ₹288/mo, so he **saves ₹2,337/mo against a ₹2,272 EMI**, the switch pays for itself. Suggested bike: the **red Ola S1 X sitting 68 days**. "Write pitch" → Claude writes talking points + Marathi WhatsApp; Rahul also sees a green "Thinking of going electric?" card on his phone → taps "I'm interested" → hot lead for Sachin (Marathi, EV-trained).
-7. **Inventory** → red S1 X: live ₹ counter ticking, "x% of the margin already gone" → **Find buyers**: Claude ranks Varun first (lost only because red wasn't in stock, no discount needed), Deepak (EMI concern, ₹1,600 offer within the code cap), Rahul (in the bay right now), each with a personal opener in their language → WhatsApp / Add to pipeline.
-7b. **Voice-to-CRM** (🎙 *Voice capture* in the header, any page): say *"Abhi Ramesh Jadhav aaye the, unko Jupiter chahiye blue colour mein, budget 80 hazaar, wife ke liye office commute roz 25 km, purana 2017 Activa exchange, kal subah 11 baje test ride, number 98765 43210, Marathi bolte hain"* → Claude fills name, phone, Marathi, Starlight Blue Jupiter, ₹80k, 750 km/mo, trade-in, test ride tomorrow 11:00 → pick the in-stock bike → **Save** → customer + HOT lead + test ride + voice note in the timeline. On the lead page, **AI coach** scores it (~72, hot) and drafts a Marathi WhatsApp ("bring your wife, she's the rider, and the Activa RC").
-8. **AI agents** → Run coordinator: "Sachin, meet Rahul in the lounge", PDI for Ananya's delivery, HSRP fitment call for Meera… → approve.
-9. **OEM**: Priya's in-warranty Apache fork seals → ₹0 to her → **Warranty claims** → "Write 3C claim": Claude's audit flags missing photo + undocumented tube check (risk 65%) → Attach photo → 41% → Submit.
+## Demo run sheet (10 minutes)
+
+Format: 1 min problem, 6 min live, 1 min cut and next, 2 min questions ("show me the code"). Code freeze 8 PM.
+
+**Before you go on**
+- Stop the app, run `npm run db:seed`, start it again (`npm start`). Reseeding also clears saved AI answers, so the first AI call takes about 15 seconds: keep talking through it.
+- Open tabs: `/service/visit_rahul`, `/approve/rahul-demo` (phone width: browser dev tools, device mode), `/disputes`, `/inventory`.
+- Check the dashboard briefing loads (proves the API key and internet work).
+
+**0:00 Problem (1 min)**
+"Two-wheeler dealers have a trust problem and a money leak. Customers don't trust service quotes, so they argue or leave. And dealers pay for every bike up front, mostly with borrowed money, and make 3–5% when it sells; FADA says two unsold months cost about 2% of the price. AiDMS lets Claude do the reading and writing, while code does the money and people approve."
+
+**1:00 Live (6 min)**
+1. **Service bay, Rahul's Pulsar.** Mark the front brake *Critical*; chain, forks, rear tyre, clutch cable and engine *Attention*. Type or speak: *"Front pad khatam, chain sprocket kit change, fork seal leak, rear tyre crack, clutch cable frayed. Engine oil kaala hai, engine flush bhi kar do."* Then **Analyse with AI**. While it runs: "Claude reads Hinglish, ranks by criticality and picks only parts that fit this bike. Prices come from the catalogue, not from Claude."
+2. **Results.** Safety items sit at the top. Watch for the engine flush: the service history shows an oil change 50 days ago, so Claude should make it a ₹0 advisory ("the AI protects the customer too"). The fairness check flags the clutch cable at ₹320 against the OEM list ₹260: press **Use list price**. Edit one quantity inline to show the quote is editable, then **Copy link** (or Send on WhatsApp).
+3. **Rahul's phone** (opens in Marathi): 3D bike with problem spots, health score, every line with list price and standard time. Tap **Question this charge** on the rear tyre ("replaced last year").
+4. **Quote disputes:** Claude's verdict "charge is fair", with evidence (fitted at 33,000 km, now 48,500 km) and a polite Marathi reply (if the verdict isn't there yet, press **Run AI triage**). **Resolve & reply.**
+5. **Back on the phone:** untick a safety item. The button stays tappable but asks him to tick "I understand the risk". Tick it, **Approve**: job card and ready-by time. (Unticking everything turns the button into "Decline repairs".)
+6. **Inventory:** holding cost per day, and the amber "Year change in N days" banner. Open the **red Ola S1 X** (68 days on the lot, share of the margin already gone), then **Find buyers**: Claude ranks likely buyers (for example someone who left only because red was out of stock) and writes an opener in their language; code caps any discount at about one more month of holding cost.
+7. **If time is left:** 🎙 **Voice capture** with *"Abhi Ramesh Jadhav aaye the, unko Jupiter chahiye blue colour mein, budget 80 hazaar, kal subah 11 baje test ride, number 98765 43210, Marathi bolte hain"*: Claude fills the lead. Or **AI agents**, then run the stock agent: Claude reviews the purchase orders and may only cut them.
+
+**7:00 What we cut, what's next (1 min)**
+- Cut to keep it focused: EV-upgrade pitch, settings screen, manufacturer escalation, advisor trust score, login and roles. Sending uses WhatsApp links, not the WhatsApp Business API.
+- Next: WhatsApp Business API with payment links, manufacturer portals for parts and warranty, HSRP status from the government system, real dealer numbers to calibrate the rates, native-speaker review of Marathi and Hindi, more branches.
+
+**8:00 Questions (2 min): "show me the code"**
+- `lib/llm.ts`: one Claude wrapper with Zod schemas, a result cache and a usage log.
+- `lib/service/quote.ts`: the fairness check is plain code.
+- `lib/agents/run.ts`: after Claude's review, code caps every quantity at the draft (`Math.min(..., base.qty)`), so Claude cannot raise an order.
+- `lib/sales/matchmaking.ts`: the discount cap (`Math.min(m.offer_inr, s.maxOffer)`).
+- `lib/aging.ts`: holding cost and the year-change warning, with the reasoning behind each figure in the comments.
+
+Likely questions:
+- *What if Claude is wrong?* It never sets a price or carries out an action: code checks the output, caps numbers and keeps safety items high, and a person approves every action.
+- *Speed and cost?* Haiku by default; an inspection takes about 15 seconds; answers are cached.
+- *Why not rules only?* Rules can't read Hinglish voice notes, explain a repair in Marathi or weigh a dispute's evidence. And AI shouldn't be trusted with money. So each does its own part.
+- *Is the data real?* Demo data, with holding-cost and margin figures from FADA.
 
 ## Timeline
 | Time | Build |
@@ -51,7 +76,7 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 | 4:00–5:30 | 3D viewer (2D fallback first) + hotspots ↔ quote lines |
 | 5:30–6:30 | Disputes + AI triage + v2 diff + fairness check |
 | 6:30–7:00 | Warranty claim writer |
-| 7:00–7:30 | Service-to-sales EV bridge |
+| 7:00–7:30 | ~~Service-to-sales EV bridge~~ (cut) |
 | 7:30–8:30 | Voice-to-CRM |
 | 8:30–9:15 | Reverse matchmaking |
 | 9:15–10:15 | Polish, accessory picks |
