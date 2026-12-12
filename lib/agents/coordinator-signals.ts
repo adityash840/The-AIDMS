@@ -1,6 +1,4 @@
-import { all, parseJson, settingNum } from "@/lib/db";
-import { evSavings, isEvCandidate } from "@/lib/ev";
-import { inr } from "@/lib/format";
+import { all, parseJson } from "@/lib/db";
 import { LANGS, isLang } from "@/lib/i18n";
 
 /**
@@ -12,7 +10,7 @@ export type ActionType = "ASSIGN_TASK" | "ASSIGN_MECHANIC" | "REASSIGN_LEAD";
 export type Signal = {
   key: string;               // stable id so re-runs don't duplicate proposals
   type: ActionType;
-  taskType: string;          // LOUNGE_UPSELL | PDI | FITMENT | HSRP_FITMENT | FOLLOW_UP | PREP_TEST_RIDE | ...
+  taskType: string;          // PDI | FITMENT | HSRP_FITMENT | FOLLOW_UP | PREP_TEST_RIDE | ...
   priority: "HIGH" | "MEDIUM" | "LOW";
   title: string;
   reason: string;
@@ -54,28 +52,6 @@ export function computeCoordinatorSignals(now = Date.now()): Signal[] {
   const langName = (l: string) => (isLang(l) ? LANGS[l].name : l);
 
   const signals: Signal[] = [];
-  const evRates = { petrolPrice: settingNum("petrol_price", 105), electricityTariff: settingNum("electricity_tariff", 8), evKwhPerKm: settingNum("ev_kwh_per_km", 0.03) };
-
-  // 1) Customer at the dealership today (bike anywhere from arrival to ready-for-pickup)
-  //    + EV-switch candidate → send a salesperson now
-  const lounge = all<{ visit_id: string; status: string; customer_id: string; name: string; language: string; model: string; brand: string; year: number; km: number; monthly_km: number | null; kmpl: number | null; fuel_type: string }>(
-    `SELECT v.id AS visit_id, v.status, c.id AS customer_id, c.name, c.language, o.model, o.brand, o.year, o.km, o.monthly_km, o.kmpl, o.fuel_type
-     FROM service_visits v JOIN owned_vehicles o ON o.id = v.owned_vehicle_id JOIN customers c ON c.id = o.customer_id
-     WHERE date(v.created_at) = date('now') AND v.status IN ('ARRIVED','INSPECTING','AWAITING_APPROVAL','APPROVED','IN_PROGRESS','READY')`
-  );
-  for (const v of lounge) {
-    if (!isEvCandidate(v)) continue;
-    const sp = bestOf(byRole("SALES"), { lang: v.language, skill: "EV" });
-    if (!sp) continue;
-    const ev = evSavings(v.monthly_km ?? 800, v.kmpl ?? 45, evRates);
-    const age = new Date(now).getFullYear() - v.year;
-    signals.push({
-      key: `lounge:${v.visit_id}`, type: "ASSIGN_TASK", taskType: "LOUNGE_UPSELL", priority: "HIGH",
-      title: `Meet ${v.name} in the service lounge (EV upgrade)`,
-      reason: `${v.name}'s ${age}-year-old ${v.brand} ${v.model} (${v.km.toLocaleString("en-IN")} km) is in the bay right now. At ~${v.monthly_km ?? 800} km/month they'd save about ${inr(ev.savedPerMonth)}/month on an EV. ${sp.name} speaks ${langName(v.language)}${skillsOf(sp).includes("EV") ? " and is EV-trained" : ""}.`,
-      assigneeId: sp.id, assigneeName: sp.name, related: { type: "visit", id: v.visit_id }, payload: { customerId: v.customer_id, ev },
-    });
-  }
 
   // 2) Unassigned bikes in the bay → least-loaded mechanic with the right skill
   const unassigned = all<{ id: string; fuel_type: string; reg_no: string; model: string }>(
@@ -214,6 +190,6 @@ export function computeCoordinatorSignals(now = Date.now()): Signal[] {
 
   // Customer-facing, time-critical hand-offs first within each priority
   const rank = { HIGH: 0, MEDIUM: 1, LOW: 2 };
-  const typeRank = ["LOUNGE_UPSELL", "PDI", "ASSIGN_BAY", "PLAN_ARRIVAL", "FITMENT", "HSRP_FITMENT", "PREP_TEST_RIDE", "ASSIGN_LEAD", "REBALANCE_BAY", "FOLLOW_UP"];
+  const typeRank = ["PDI", "ASSIGN_BAY", "PLAN_ARRIVAL", "FITMENT", "HSRP_FITMENT", "PREP_TEST_RIDE", "ASSIGN_LEAD", "REBALANCE_BAY", "FOLLOW_UP"];
   return signals.sort((a, b) => rank[a.priority] - rank[b.priority] || typeRank.indexOf(a.taskType) - typeRank.indexOf(b.taskType));
 }

@@ -31,7 +31,7 @@ const AGENTS = [
     id: "COORDINATOR" as const,
     name: "Floor coordinator",
     icon: ArrowLeftRight,
-    blurb: "Keeps sales and service in sync: lounge upsells, PDI before delivery, HSRP fitments, bay load, lead routing by language.",
+    blurb: "Keeps sales and service in sync: PDI before delivery, HSRP fitments, test-ride prep, bay load, lead routing by language.",
   },
   {
     id: "STOCK" as const,

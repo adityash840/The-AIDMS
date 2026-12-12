@@ -174,17 +174,9 @@ await step("Customer: skip a safety item → ack → approve", async () => {
   return `approve disabled before ack: ${disabledBeforeAck}`;
 }, mobile);
 
-await step("Customer: EV upgrade card", async () => {
-  const cta = mobile.getByRole("button", { name: "I'm interested, call me" });
-  if (await cta.count()) { await cta.click(); await mobile.getByText("Our team will call you").first().waitFor({ timeout: 20_000 }); return "interest registered"; }
-  return "card already in thank-you state";
-}, mobile);
-
-await step("Dealer: job card + EV pitch", async () => {
+await step("Dealer: job card", async () => {
   await page.goto(`${BASE}/service/visit_rahul`);
   await page.getByText(/JC-\d{4}-\d{4}/).first().waitFor();
-  await page.getByRole("button", { name: /Write pitch/ }).click();
-  await page.locator("ul.list-disc li").first().waitFor({ timeout: AI });
   return (await page.getByText(/JC-\d{4}-\d{4}/).first().textContent()) ?? "";
 });
 
@@ -251,8 +243,7 @@ await step("Agents: run coordinator", async () => {
   await page.getByRole("button", { name: /Run now/ }).first().click();
   await toast(page, "Floor coordinator:");
   await page.waitForTimeout(1500);
-  const rahul = await page.locator("div.rounded-xl.border.bg-card", { hasText: "Rahul" }).count();
-  return `${await page.getByRole("button", { name: /^Approve$/ }).count()} proposals · Rahul lounge upsell: ${rahul ? "yes" : "NO"}`;
+  return `${await page.getByRole("button", { name: /^Approve$/ }).count()} proposals`;
 });
 await step("Agents: approve all high + team board", async () => {
   const btn = page.getByRole("button", { name: /Approve all high/ });

@@ -24,7 +24,7 @@ const PRIORITY = {
   LOW: { bar: "bg-slate-400", badge: "bg-muted text-muted-foreground" },
 };
 const TASK_LABEL: Record<string, string> = {
-  LOUNGE_UPSELL: "Service → Sales", PDI: "Sales → Service", FITMENT: "Sales → Service", HSRP_FITMENT: "Sales → Service",
+  PDI: "Sales → Service", FITMENT: "Sales → Service", HSRP_FITMENT: "Sales → Service",
   PLAN_ARRIVAL: "OEM → Service", PREP_TEST_RIDE: "Sales → Service", ASSIGN_BAY: "Bay load", REBALANCE_BAY: "Bay load",
   ASSIGN_LEAD: "Lead routing", FOLLOW_UP: "Lead follow-up",
 };

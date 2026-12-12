@@ -1,7 +1,6 @@
 import { all, get, parseJson, setting, settingNum } from "@/lib/db";
 import { LANGS, isLang, languagesForState, t, type Lang } from "@/lib/i18n";
 import { model3dFor } from "@/lib/models3d";
-import { upgradeFor } from "@/lib/sales/ev-bridge";
 import { accessoryPicks } from "./analyse";
 import { currentQuote, type QuoteLine } from "./quote";
 import type { Severity } from "./systems";
@@ -41,7 +40,7 @@ export function approvalView(token: string, langParam?: string) {
   const visit = { status: v.status, type: v.type, health_score: v.health_score, brand: v.brand, model: v.model, reg_no: v.reg_no, vehicle_type: v.vehicle_type, customer: v.customer, model3d: model3dFor(v.model3d_id, v.vehicle_type) };
   const head = { token, lang, offered: offered.map((l) => ({ code: l, label: LANGS[l].native })), dealer: setting("dealer_name") ?? "", visit, strings, slaMins: settingNum("dispute_sla_mins", 30) };
   if (!ready) {
-    return { ...head, upgrade: null as null | { ev: string; km: number; save: number; exchange: number; emi: number; interested: boolean }, quote: null, findings: [] as CustomerFinding[], baseLines: [] as CustomerLine[], accessories: [] as { id: string; name: string; price: number; tax_rate: number; category: string; reason: string; added: boolean }[], revision: null, disputes: [] as Dispute[], job: null };
+    return { ...head, quote: null, findings: [] as CustomerFinding[], baseLines: [] as CustomerLine[], accessories: [] as { id: string; name: string; price: number; tax_rate: number; category: string; reason: string; added: boolean }[], revision: null, disputes: [] as Dispute[], job: null };
   }
 
   const lines = all<QuoteLine>("SELECT * FROM quote_lines WHERE quote_id = ? ORDER BY rowid", q.id);
@@ -83,15 +82,8 @@ export function approvalView(token: string, langParam?: string) {
 
   const job = get<{ number: string; eta: string | null; total: number; technician: string | null }>("SELECT number, eta, total, technician FROM job_cards WHERE visit_id = ?", v.id) ?? null;
 
-  const u = upgradeFor(v.id);
-  const upgrade = u && u.netMonthly <= 1500
-    ? { ev: `${u.ev.name}`, km: u.current.monthlyKm, save: u.fuel.savedPerMonth, exchange: u.exchange, emi: u.emi,
-        interested: !!get("SELECT 1 FROM leads l JOIN customers c ON c.id = l.customer_id WHERE c.id = ? AND l.source = 'SERVICE_BRIDGE'", u.customerId) }
-    : null;
-
   return {
     ...head,
-    upgrade,
     quote: { id: q.id, version: q.version, status: q.status, valid_until: q.valid_until } as { id: string; version: number; status: string; valid_until: string } | null,
     findings,
     baseLines: lines.filter((l) => !l.finding_id && !l.accessory_id).map(pickLine),
@@ -121,7 +113,6 @@ const stringKeys: Record<string, true> = Object.fromEntries(
     "approve.dispute.title", "approve.dispute.PRICE_HIGH", "approve.dispute.NOT_NEEDED", "approve.dispute.DIDNT_ASK", "approve.dispute.UNCLEAR", "approve.dispute.OTHER",
     "approve.dispute.comment", "approve.dispute.send", "approve.dispute.sla", "approve.dispute.status.OPEN", "approve.dispute.status.UNDER_REVIEW", "approve.dispute.status.RESOLVED",
     "approve.dispute.status.ESCALATED", "approve.dispute.yours", "approve.dispute.reply", "approve.dispute.escalate",
-    "approve.ev.title", "approve.ev.body", "approve.ev.emi", "approve.ev.cta", "approve.ev.done", "approve.ev.note",
     "severity.CRITICAL", "severity.HIGH", "severity.MEDIUM", "severity.LOW", "common.disclaimer", "common.language",
   ].map((k) => [k, true])
 );

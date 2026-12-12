@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { Bike, Flame, Mic, Search, Users, Zap } from "lucide-react";
+import { Bike, Flame, Mic, Search, Users } from "lucide-react";
 import { toast } from "sonner";
 import { moveStageAction } from "@/app/(dms)/leads/actions";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,6 @@ const STAGES = [
 ] as const;
 const SOURCE: Record<string, { label: string; icon: typeof Mic; cls: string }> = {
   VOICE: { label: "Voice", icon: Mic, cls: "bg-ember/10 text-orange-800 dark:text-orange-300" },
-  SERVICE_BRIDGE: { label: "Service → sales", icon: Zap, cls: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" },
   MATCHMAKING: { label: "Find buyers", icon: Bike, cls: "bg-sky-500/10 text-sky-700 dark:text-sky-400" },
   WALK_IN: { label: "Walk-in", icon: Users, cls: "bg-muted text-muted-foreground" },
   PHONE: { label: "Phone", icon: Users, cls: "bg-muted text-muted-foreground" },

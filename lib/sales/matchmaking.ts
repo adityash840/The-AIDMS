@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { all, get, insert, newId, nowIso, parseJson, run, settingNum } from "@/lib/db";
 import { aging } from "@/lib/aging";
-import { evSavings, isEvCandidate } from "@/lib/ev";
 import { inr } from "@/lib/format";
 import { LANGS, isLang } from "@/lib/i18n";
 import { structured } from "@/lib/llm";
@@ -59,26 +58,6 @@ export function candidatesFor(stockId: string): Candidate[] {
     if (score >= 45) out.push({ key: `lead:${l.id}`, kind: "LEAD", leadId: l.id, customerId: l.customer_id, name: l.name, phone: l.phone, language: l.language, score, signals: sig, stage: l.stage, lostReason: l.lost_reason });
   }
 
-  // Service customers who are good EV-switch prospects (only for electric stock)
-  if (s.fuel_type === "ELECTRIC") {
-    const owners = all<{ customer_id: string; name: string; phone: string; language: string; model: string; year: number; km: number; monthly_km: number | null; kmpl: number | null; fuel_type: string; in_bay: number }>(
-      `SELECT c.id AS customer_id, c.name, c.phone, c.language, o.model, o.year, o.km, o.monthly_km, o.kmpl, o.fuel_type,
-              EXISTS (SELECT 1 FROM service_visits v WHERE v.owned_vehicle_id = o.id AND date(v.created_at) = date('now') AND v.status != 'DELIVERED') AS in_bay
-       FROM owned_vehicles o JOIN customers c ON c.id = o.customer_id`
-    );
-    const rates = { petrolPrice: settingNum("petrol_price", 105), electricityTariff: settingNum("electricity_tariff", 8), evKwhPerKm: settingNum("ev_kwh_per_km", 0.03) };
-    for (const o of owners) {
-      if (!isEvCandidate(o) || out.some((c) => c.customerId === o.customer_id)) continue;
-      const age = new Date().getFullYear() - o.year;
-      const save = evSavings(o.monthly_km ?? 800, o.kmpl ?? 45, rates).savedPerMonth;
-      const score = 40 + Math.min(25, Math.round(save / 120)) + (o.in_bay ? 20 : 0) + (age >= 6 ? 5 : 0);
-      out.push({
-        key: `svc:${o.customer_id}`, kind: "SERVICE", leadId: null, customerId: o.customer_id, name: o.name, phone: o.phone, language: o.language, score,
-        signals: [`rides a ${age}-yr-old ${o.model} (${o.km.toLocaleString("en-IN")} km)`, `would save ~${inr(save)}/month on fuel`, ...(o.in_bay ? ["in the service bay today"] : [])],
-        stage: null, lostReason: null,
-      });
-    }
-  }
   return out.sort((a, b) => b.score - a.score).slice(0, 8);
 }
 

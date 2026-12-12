@@ -3,9 +3,9 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, Flag, Loader2, Lock, Plus, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, Flag, Loader2, Lock, Plus, ShieldCheck, Sparkles, Wrench } from "lucide-react";
 import { toast } from "sonner";
-import { approveQuoteAction, createDisputeAction, escalateDisputeAction, evInterestAction } from "@/app/approve/[token]/actions";
+import { approveQuoteAction, createDisputeAction, escalateDisputeAction } from "@/app/approve/[token]/actions";
 import dynamic from "next/dynamic";
 import { BikeDiagram } from "@/components/approve/bike-diagram";
 import { Gauge } from "@/components/motion/gauge";
@@ -251,8 +251,6 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
           </section>
         )}
 
-        {view.upgrade && <EvCard view={view} s={s} />}
-
         {view.quote && !locked && (
           <p className="flex gap-2 px-1 text-xs text-muted-foreground"><Lock className="mt-0.5 size-3.5 shrink-0" /> {s("approve.priceLock", { date: new Date(view.quote.valid_until).toLocaleString(`${view.lang}-IN`, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) })}</p>
         )}
@@ -294,33 +292,6 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
 
       <DisputeSheet finding={disputeFor} onClose={() => setDisputeFor(null)} token={view.token} s={s} slaMins={view.slaMins} />
     </main>
-  );
-}
-
-function EvCard({ view, s }: { view: ApprovalView; s: (k: string, v?: Record<string, string | number>) => string }) {
-  const u = view.upgrade!;
-  const [done, setDone] = useState(u.interested);
-  const [pending, start] = useTransition();
-  return (
-    <section className="overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-sm">
-      <p className="flex items-center gap-2 font-semibold"><Zap className="size-5" /> {s("approve.ev.title")}</p>
-      <p className="mt-2 text-sm opacity-95">{s("approve.ev.body", { km: u.km.toLocaleString("en-IN"), ev: u.ev, save: inr(u.save), exchange: inr(u.exchange) })}</p>
-      <p className="mt-2 rounded-lg bg-white/15 px-3 py-2 text-sm font-medium">{s("approve.ev.emi", { emi: inr(u.emi), save: inr(u.save) })}</p>
-      <div className="mt-3 flex items-center justify-between gap-2">
-        <span className="text-[11px] opacity-80">{s("approve.ev.note")}</span>
-        {done ? (
-          <span className="inline-flex items-center gap-1.5 text-sm font-medium"><CheckCircle2 className="size-4" /> {s("approve.ev.done")}</span>
-        ) : (
-          <button
-            disabled={pending}
-            onClick={() => start(async () => { const r = await evInterestAction(view.token); if (r.ok) { setDone(true); toast.success(s("approve.ev.done")); } })}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white px-3 text-sm font-semibold text-emerald-700 disabled:opacity-60"
-          >
-            {pending && <Loader2 className="size-4 animate-spin" />} {s("approve.ev.cta")}
-          </button>
-        )}
-      </div>
-    </section>
   );
 }
 
