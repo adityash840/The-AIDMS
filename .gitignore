@@ -45,3 +45,4 @@ next-env.d.ts
 /.model-cache/
 !.env.example
 /.rehearsal/
+/.rehearsal-run.log
