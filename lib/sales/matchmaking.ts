@@ -17,10 +17,10 @@ export type Candidate = {
   score: number; signals: string[]; stage: string | null; lostReason: string | null;
 };
 
-type Stock = { id: string; brand: string; model: string; variant: string; color: string; vehicle_type: string; fuel_type: string; price: number; cost: number; arrived_at: string; status: string };
+type Stock = { id: string; brand: string; model: string; variant: string; color: string; vehicle_type: string; fuel_type: string; price: number; cost: number; arrived_at: string; mfg_date: string | null; status: string };
 
 export function stockWithAging(id: string) {
-  const s = get<Stock>("SELECT id, brand, model, variant, color, vehicle_type, fuel_type, price, cost, arrived_at, status FROM stock_vehicles WHERE id = ?", id);
+  const s = get<Stock>("SELECT id, brand, model, variant, color, vehicle_type, fuel_type, price, cost, arrived_at, mfg_date, status FROM stock_vehicles WHERE id = ?", id);
   if (!s) return null;
   const rates = holdingRates();
   const a = aging(s, rates);

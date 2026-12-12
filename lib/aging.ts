@@ -46,3 +46,39 @@ export const agingBandStyle: Record<AgingBand, { label: string; className: strin
   aging: { label: "Aging", className: "bg-orange-500/10 text-orange-700 dark:text-orange-400 ring-orange-500/20" },
   critical: { label: "Critical", className: "bg-red-500/10 text-red-700 dark:text-red-400 ring-red-500/20" },
 };
+
+// ---------------------------------------------------------------- year change
+/**
+ * "Made last year" risk. The RC shows the month and year of manufacture, so after
+ * 1 January unsold bikes built the year before usually need a clearance discount
+ * (year-end two-wheeler discounts are reported at about Rs 3,000-10,000; we estimate
+ * 3-5% of the price). The countdown starts 45 days before the year ends. India time.
+ */
+export const LAST_YEAR_DISCOUNT = { low: 0.03, high: 0.05 } as const;
+const WARN_DAYS_BEFORE_YEAR_END = 45;
+
+/** Current year and days left until 1 January, in India time. */
+export function yearEnd(now = Date.now()) {
+  const [y, m, d] = new Date(now).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }).split("-").map(Number);
+  const daysLeft = Math.round((Date.UTC(y + 1, 0, 1) - Date.UTC(y, m - 1, d)) / 864e5);
+  return { year: y, daysLeft, soon: daysLeft <= WARN_DAYS_BEFORE_YEAR_END };
+}
+
+export type YearRisk = { mfgDate: string; mfgYear: number; lastYear: boolean; turnsOldInDays: number | null; discount: [number, number] };
+
+export function yearRisk(v: { mfg_date: string | null; arrived_at: string; price: number }, now = Date.now()): YearRisk {
+  const ye = yearEnd(now);
+  const mfgDate = v.mfg_date ?? v.arrived_at.slice(0, 10);
+  const mfgYear = Number(mfgDate.slice(0, 4));
+  const lastYear = mfgYear < ye.year;
+  const r100 = (n: number) => Math.round(n / 100) * 100;
+  return {
+    mfgDate, mfgYear, lastYear,
+    turnsOldInDays: !lastYear && ye.soon ? ye.daysLeft : null,
+    discount: [r100(v.price * LAST_YEAR_DISCOUNT.low), r100(v.price * LAST_YEAR_DISCOUNT.high)],
+  };
+}
+
+/** Total likely clearance discount for a set of bikes, as [low, high]. */
+export const discountRange = (risks: YearRisk[]): [number, number] =>
+  risks.reduce<[number, number]>((t, r) => [t[0] + r.discount[0], t[1] + r.discount[1]], [0, 0]);

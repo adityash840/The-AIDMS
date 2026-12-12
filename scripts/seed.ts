@@ -546,6 +546,9 @@ addBooking({
   m: { BOOKED: { status: "DONE", dAgo: 0 }, FINANCE_APPROVED: { status: "IN_PROGRESS", etaIn: 2 }, VEHICLE_ALLOCATED: { status: "PENDING", etaIn: 2 }, DELIVERED: { status: "PENDING", etaIn: 7 } },
 });
 
+// manufacture date: bikes reach the dealer ~12 days after they're built
+// (done after the inserts so the seeded random sequence is unchanged)
+db.exec("UPDATE stock_vehicles SET mfg_date = date(arrived_at, '-12 days') WHERE mfg_date IS NULL");
 db.exec("COMMIT");
 
 const count = (t: string) => (db.prepare(`SELECT COUNT(*) AS n FROM ${t}`).get() as { n: number }).n;

@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS stock_vehicles (
   price        INTEGER NOT NULL,           -- ex-showroom, INR
   cost         INTEGER NOT NULL,           -- dealer cost, INR
   arrived_at   TEXT NOT NULL,
+  mfg_date     TEXT,                       -- date of manufacture (the RC shows month/year)
   status       TEXT NOT NULL DEFAULT 'IN_STOCK', -- IN_TRANSIT | IN_STOCK | RESERVED | SOLD
   sold_at      TEXT,
   po_id        TEXT,

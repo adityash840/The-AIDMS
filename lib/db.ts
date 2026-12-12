@@ -19,6 +19,11 @@ function open() {
   // lightweight migrations for databases seeded before a column existed
   const findingCols = d.prepare("PRAGMA table_info(findings)").all() as { name: string }[];
   if (findingCols.length && !findingCols.some((c) => c.name === "removed")) d.exec("ALTER TABLE findings ADD COLUMN removed INTEGER NOT NULL DEFAULT 0");
+  const stockCols = d.prepare("PRAGMA table_info(stock_vehicles)").all() as { name: string }[];
+  if (stockCols.length && !stockCols.some((c) => c.name === "mfg_date")) {
+    // bikes reach the dealer ~12 days after they're built
+    d.exec("ALTER TABLE stock_vehicles ADD COLUMN mfg_date TEXT; UPDATE stock_vehicles SET mfg_date = date(arrived_at, '-12 days')");
+  }
   return d;
 }
 

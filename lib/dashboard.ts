@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { all, get, setting } from "@/lib/db";
-import { aging, holdingRates } from "@/lib/aging";
-import { inr } from "@/lib/format";
+import { aging, discountRange, holdingRates, yearEnd, yearRisk } from "@/lib/aging";
+import { inr, inrShort } from "@/lib/format";
 import { structured } from "@/lib/llm";
 
 /**
@@ -12,12 +12,17 @@ export type Attention = { level: "critical" | "warning" | "info"; area: string; 
 
 export function dashboardData() {
   const rates = holdingRates();
-  const stock = all<{ id: string; brand: string; model: string; color: string; price: number; cost: number; arrived_at: string; status: string }>(
-    "SELECT id, brand, model, color, price, cost, arrived_at, status FROM stock_vehicles WHERE status IN ('IN_STOCK','RESERVED')"
-  ).map((s) => ({ ...s, ...aging(s, rates) }));
+  const stock = all<{ id: string; brand: string; model: string; color: string; price: number; cost: number; arrived_at: string; mfg_date: string | null; status: string }>(
+    "SELECT id, brand, model, color, price, cost, arrived_at, mfg_date, status FROM stock_vehicles WHERE status IN ('IN_STOCK','RESERVED')"
+  ).map((s) => ({ ...s, ...aging(s, rates), yr: yearRisk(s) }));
   const burnPerDay = stock.reduce((s, v) => s + v.perDay, 0);
   const burned = stock.reduce((s, v) => s + v.burned, 0);
   const aged = stock.filter((v) => v.days >= 60 && v.status === "IN_STOCK").sort((a, b) => b.burned - a.burned);
+  // year change: unsold bikes on the lot become (or already are) last year's stock
+  const ye = yearEnd();
+  const lastYearStock = stock.filter((v) => v.status === "IN_STOCK" && v.yr.lastYear);
+  const turning = ye.soon ? stock.filter((v) => v.status === "IN_STOCK" && !v.yr.lastYear) : [];
+  const offText = (list: typeof stock) => discountRange(list.map((v) => v.yr)).map(inrShort).join("–");
 
   const visits = all<{ status: string; n: number }>("SELECT status, COUNT(*) AS n FROM service_visits WHERE date(created_at) = date('now') OR status NOT IN ('DELIVERED') GROUP BY status");
   const vc = (s: string) => visits.find((v) => v.status === s)?.n ?? 0;
@@ -85,6 +90,8 @@ export function dashboardData() {
   for (const w of waiting.filter((w) => w.mins > 60)) attention.push({ level: "warning", area: "Service", text: `${w.customer} hasn't approved the quote for ${w.reg_no} (${Math.round(w.mins / 60)} h)`, href: `/service/${w.id}` });
   if (highProposals) attention.push({ level: "warning", area: "Agents", text: `${highProposals} high-priority agent proposal${highProposals > 1 ? "s" : ""} waiting for approval`, href: "/agents" });
   if (aged.length) attention.push({ level: "warning", area: "Stock", text: `${aged.length} bikes over 60 days, burning ${inr(aged.reduce((s, v) => s + v.perDay, 0))}/day: worst is ${aged[0].model} (${aged[0].color}, ${aged[0].days} days)`, href: `/inventory/${aged[0].id}` });
+  if (lastYearStock.length) attention.push({ level: "warning", area: "Stock", text: `${lastYearStock.length} unsold bike${lastYearStock.length > 1 ? "s" : ""} made in ${ye.year - 1} or earlier: expect ${offText(lastYearStock)} in discounts to clear them`, href: "/inventory" });
+  if (turning.length) attention.push({ level: "warning", area: "Stock", text: `Year change in ${ye.daysLeft} day${ye.daysLeft === 1 ? "" : "s"}: ${turning.length} unsold bikes become last year's stock (likely ${offText(turning)} in discounts after 1 Jan)`, href: "/inventory" });
   if (hotIdle) attention.push({ level: "warning", area: "Sales", text: `${hotIdle} hot lead${hotIdle > 1 ? "s" : ""} not contacted for 2+ days`, href: "/leads" });
   if (unassignedLeads) attention.push({ level: "info", area: "Sales", text: `${unassignedLeads} lead${unassignedLeads > 1 ? "s" : ""} with no salesperson`, href: "/agents" });
   if (warrantyDrafts) attention.push({ level: "info", area: "OEM", text: `${warrantyDrafts} warranty claim${warrantyDrafts > 1 ? "s" : ""} not yet submitted`, href: "/warranty" });
@@ -94,7 +101,10 @@ export function dashboardData() {
 
   return {
     dealer: setting("dealer_name") ?? "Dealer",
-    stock: { units: stock.length, value: stock.reduce((s, v) => s + v.cost, 0), burnPerDay, burned, aged: aged.slice(0, 5) },
+    stock: {
+      units: stock.length, value: stock.reduce((s, v) => s + v.cost, 0), burnPerDay, burned, aged: aged.slice(0, 5),
+      yearChange: { daysLeft: ye.daysLeft, turning: turning.length, lastYear: lastYearStock.length, discounts: offText([...turning, ...lastYearStock]) },
+    },
     service: { arrived: vc("ARRIVED") + vc("INSPECTING"), awaiting: vc("AWAITING_APPROVAL"), working: vc("APPROVED") + vc("IN_PROGRESS"), ready: vc("READY"), unassignedBikes, stages: visits },
     disputes: disputes.length, warrantyDrafts, proposalCount, highProposals,
     leads: { open: leads.length, hot: leads.filter((l) => l.temperature === "HOT").length, newToday, coldRisk, unassigned: unassignedLeads, lostRevivable },
@@ -117,7 +127,12 @@ const Briefing = z.object({
 export async function morningBriefing(d: DashboardData) {
   const facts = {
     date: new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }),
-    stock: { bikes: d.stock.units, holding_cost_per_day: Math.round(d.stock.burnPerDay), over_60_days: d.stock.aged.map((a) => `${a.model} ${a.color} ${a.days}d`) },
+    stock: {
+      bikes: d.stock.units, holding_cost_per_day: Math.round(d.stock.burnPerDay), over_60_days: d.stock.aged.map((a) => `${a.model} ${a.color} ${a.days}d`),
+      year_change: d.stock.yearChange.turning || d.stock.yearChange.lastYear
+        ? { days_to_1_jan: d.stock.yearChange.daysLeft, unsold_bikes_turning_last_year_stock: d.stock.yearChange.turning, unsold_bikes_already_last_year_stock: d.stock.yearChange.lastYear, likely_clearance_discounts: d.stock.yearChange.discounts }
+        : null,
+    },
     service_today: { waiting_inspection: d.service.arrived, awaiting_customer_approval: d.service.awaiting, in_work: d.service.working, ready: d.service.ready, bikes_without_mechanic: d.service.unassignedBikes },
     open_disputes: d.disputes, warranty_claims_unsubmitted: d.warrantyDrafts, agent_proposals_waiting: d.proposalCount,
     leads: d.leads, sales_last_30_days: d.sales.units30, sales_previous_30_days: d.sales.unitsPrev,

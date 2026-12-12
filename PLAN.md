@@ -14,7 +14,7 @@ Solo, 12-hour hackathon build. Multi-brand dealer group (Bajaj · TVS · Yamaha 
 | 4 | **3D bike** (react-three-fiber) with pulsing severity hotspots, linked to quote lines; 2D SVG fallback | UI |
 | 5 | Warranty claim writer (3C: Complaint → Cause → Correction) + rejection-risk check | OEM |
 | 6 | Service-to-sales bridge: old bike + big bill → **petrol-to-EV savings calculator** → lead | Bridge |
-| 7 | Aging-cost meter: ₹/day per bike (inventory funding interest ~11%/yr + storage, insurance & upkeep 0.005%/day ≈ 2% of price per 2 unsold months, FADA's figure), lot burn, what-if slider | Sales |
+| 7 | Aging-cost meter: ₹/day per bike (inventory funding interest ~11%/yr + storage, insurance & upkeep 0.005%/day ≈ 2% of price per 2 unsold months, FADA's figure), lot burn, what-if slider, "made last year" warning (the RC shows the manufacture year: countdown from mid-November, then a ~3–5% clearance discount expected) | Sales |
 | 8 | Reverse matchmaking: aging bike → matching lost/cold leads + drafted WhatsApp | Sales |
 | 9 | Voice-to-CRM (Web Speech API, Hinglish) for salespeople and mechanics | Sales |
 

@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 export type InvRow = {
   id: string; brand: string; model: string; variant: string; color: string; vehicle_type: string; fuel_type: string; price: number; cost: number;
   status: string; days: number; perDay: number; burned: number; band: "fresh" | "watch" | "aging" | "critical"; matches: number;
+  mfgYear: number; lastYear: boolean;
 };
 
 const BAND = {
@@ -93,6 +94,7 @@ export function InventoryGrid({ rows }: { rows: InvRow[] }) {
                 <BurnCounter burned={r.burned} perDay={r.perDay} className={cn("font-mono font-medium tabular-nums", r.days >= 60 ? "text-red-600" : "text-muted-foreground")} />
               </div>
               {r.status !== "IN_STOCK" && <p className="mt-2 text-xs font-medium text-amber-600">{r.status.replace("_", " ").toLowerCase()}</p>}
+              {r.lastYear && r.status === "IN_STOCK" && <p className="mt-2 text-xs font-medium text-red-600 dark:text-red-400">Made {r.mfgYear}: expect 3–5% off</p>}
               {r.days >= 45 && r.status === "IN_STOCK" && (
                 <p className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary group-hover:underline"><Users className="size-3.5" /> Find buyers{r.matches ? ` · ${r.matches} likely` : ""}</p>
               )}

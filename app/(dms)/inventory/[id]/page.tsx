@@ -8,7 +8,7 @@ import { BurnCounter } from "@/components/sales/burn-counter";
 import { FindBuyers } from "@/components/sales/find-buyers";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { all } from "@/lib/db";
-import { agingBandStyle } from "@/lib/aging";
+import { agingBandStyle, yearRisk } from "@/lib/aging";
 import { date, inr } from "@/lib/format";
 import { stockWithAging } from "@/lib/sales/matchmaking";
 import { cn } from "@/lib/utils";
@@ -35,6 +35,8 @@ async function Bike({ params }: { params: PageProps<"/inventory/[id]">["params"]
   const sold90 = all<{ n: number }>("SELECT COUNT(*) AS n FROM stock_vehicles WHERE model = ? AND status = 'SOLD' AND julianday('now') - julianday(sold_at) <= 90", s.model)[0]?.n ?? 0;
   const soldColor = all<{ n: number }>("SELECT COUNT(*) AS n FROM stock_vehicles WHERE model = ? AND color = ? AND status = 'SOLD' AND julianday('now') - julianday(sold_at) <= 90", s.model, s.color)[0]?.n ?? 0;
   const margin = s.price - s.cost;
+  const yr = yearRisk(s);
+  const made = new Date(yr.mfgDate).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
 
   return (
     <div className="grid gap-6 lg:grid-cols-5">
@@ -56,6 +58,13 @@ async function Bike({ params }: { params: PageProps<"/inventory/[id]">["params"]
             <div className="flex justify-between border-t pt-2"><span className="text-muted-foreground">Dealer margin left</span><span className="font-medium tabular-nums">{inr(margin - s.burned)} <span className="text-xs text-muted-foreground">of {inr(margin)}</span></span></div>
             <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-red-500" style={{ width: `${Math.min(100, (s.burned / margin) * 100)}%` }} /></div>
             <p className="text-xs text-muted-foreground">{Math.round((s.burned / margin) * 100)}% of the margin on this bike is already gone.</p>
+            <div className="flex justify-between border-t pt-2"><span className="text-muted-foreground">Made</span><span>{made}</span></div>
+            {s.status === "IN_STOCK" && yr.lastYear && (
+              <p className="rounded-lg bg-red-500/10 p-2.5 text-xs text-red-700 dark:text-red-400">Last year&apos;s stock: buyers see {yr.mfgYear} on the RC, so expect to give about {inr(yr.discount[0])}–{inr(yr.discount[1])} off.</p>
+            )}
+            {s.status === "IN_STOCK" && yr.turnsOldInDays != null && (
+              <p className="rounded-lg bg-amber-500/10 p-2.5 text-xs text-amber-700 dark:text-amber-400">Becomes last year&apos;s stock on 1 January ({yr.turnsOldInDays} day{yr.turnsOldInDays === 1 ? "" : "s"}). After that, buyers usually expect about {inr(yr.discount[0])}–{inr(yr.discount[1])} off.</p>
+            )}
           </CardContent>
         </Card>
         <Card>

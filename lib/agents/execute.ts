@@ -76,7 +76,7 @@ function createPurchaseOrder(p: Record<string, any>, rationale: string, createdB
  */
 export function receivePurchaseOrder(poId: string) {
   return tx(() => {
-    const po = get<{ id: string; kind: string; status: string; brand: string }>("SELECT id, kind, status, brand FROM purchase_orders WHERE id = ?", poId);
+    const po = get<{ id: string; kind: string; status: string; brand: string; created_at: string }>("SELECT id, kind, status, brand, created_at FROM purchase_orders WHERE id = ?", poId);
     if (!po || po.status === "RECEIVED") return 0;
     const now = nowIso();
     if (po.kind === "PARTS") {
@@ -95,6 +95,7 @@ export function receivePurchaseOrder(poId: string) {
               id: newId(), vin: `${po.brand.slice(0, 2).toUpperCase()}${Math.random().toString(36).slice(2, 13).toUpperCase()}`, brand: po.brand, model: l.model,
               variant: l.variant, vehicle_type: ref?.vehicle_type ?? "MOTORCYCLE", fuel_type: ref?.fuel_type ?? "PETROL", color: l.color,
               engine_cc: ref?.engine_cc ?? null, price: ref?.price ?? Math.round(l.unit_cost / 0.92), cost: l.unit_cost, arrived_at: now,
+              mfg_date: po.created_at.slice(0, 10), // built when the order went in
               status: "IN_STOCK", po_id: poId, model3d_id: ref?.model3d_id ?? null,
             });
         }
