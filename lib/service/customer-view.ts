@@ -1,5 +1,6 @@
 import { all, get, parseJson, setting, settingNum } from "@/lib/db";
 import { LANGS, isLang, languagesForState, t, type Lang } from "@/lib/i18n";
+import { model3dFor } from "@/lib/models3d";
 import { upgradeFor } from "@/lib/sales/ev-bridge";
 import { accessoryPicks } from "./analyse";
 import { currentQuote, type QuoteLine } from "./quote";
@@ -19,9 +20,9 @@ export type Dispute = { id: string; finding_id: string | null; reason: string; c
 export function approvalView(token: string, langParam?: string) {
   const v = get<{
     id: string; status: string; type: string; health_score: number | null; owned_vehicle_id: string; brand: string; model: string; reg_no: string;
-    vehicle_type: string; customer: string; language: string; mechanic: string | null;
+    vehicle_type: string; customer: string; language: string; mechanic: string | null; model3d_id: string | null;
   }>(
-    `SELECT v.id, v.status, v.type, v.health_score, v.owned_vehicle_id, o.brand, o.model, o.reg_no, o.vehicle_type, c.name AS customer, c.language, m.name AS mechanic
+    `SELECT v.id, v.status, v.type, v.health_score, v.owned_vehicle_id, o.brand, o.model, o.reg_no, o.vehicle_type, c.name AS customer, c.language, m.name AS mechanic, o.model3d_id
      FROM service_visits v JOIN owned_vehicles o ON o.id = v.owned_vehicle_id JOIN customers c ON c.id = o.customer_id
      LEFT JOIN staff m ON m.id = v.mechanic_id WHERE v.approval_token = ?`,
     token
@@ -37,7 +38,7 @@ export function approvalView(token: string, langParam?: string) {
     Object.keys(stringKeys).map((k) => [k, t(lang, k)])
   );
 
-  const visit = { status: v.status, type: v.type, health_score: v.health_score, brand: v.brand, model: v.model, reg_no: v.reg_no, vehicle_type: v.vehicle_type, customer: v.customer };
+  const visit = { status: v.status, type: v.type, health_score: v.health_score, brand: v.brand, model: v.model, reg_no: v.reg_no, vehicle_type: v.vehicle_type, customer: v.customer, model3d: model3dFor(v.model3d_id, v.vehicle_type) };
   const head = { token, lang, offered: offered.map((l) => ({ code: l, label: LANGS[l].native })), dealer: setting("dealer_name") ?? "", visit, strings, slaMins: settingNum("dispute_sla_mins", 30) };
   if (!ready) {
     return { ...head, upgrade: null as null | { ev: string; km: number; save: number; exchange: number; emi: number; interested: boolean }, quote: null, findings: [] as CustomerFinding[], baseLines: [] as CustomerLine[], accessories: [] as { id: string; name: string; price: number; tax_rate: number; category: string; reason: string; added: boolean }[], revision: null, disputes: [] as Dispute[], job: null };

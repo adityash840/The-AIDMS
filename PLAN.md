@@ -59,9 +59,9 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 | 11:00–12:00 | Backup video, rehearse |
 
 ## Pre-hackathon prep checklist
-- [ ] Download GLBs from Sketchfab (free login) into `public/models/<id>.glb`: `pulsar135ls`, `pulsar150`, `apache180`, `jupiter`, `ola_s1_red` (+ `fz16`, `r3`, `avenger`, `ola_s1_white`, `ola_s1_black` optional). Links are in the `model3d` table / `scripts/seed.ts`.
-- [ ] Compress: `npx @gltf-transform/cli optimize in.glb public/models/<id>.glb --compress draco --texture-compress webp`
-- [ ] LLM key: exact model name, tool calling, JSON output, vision, rate limits → `.env.local`
+- [x] Download GLBs from Sketchfab (free login) into `public/models/<id>.glb`: `pulsar135ls`, `pulsar150`, `apache180`, `jupiter`, `ola_s1_red` (+ `fz16`, `r3`, `avenger`, `ola_s1_white`, `ola_s1_black` optional). Links are in the `model3d` table / `scripts/seed.ts`.
+- [x] Compress: `npx @gltf-transform/cli optimize in.glb public/models/<id>.glb --compress draco --texture-compress webp`
+- [x] LLM key: exact model name, tool calling, JSON output, vision, rate limits → `.env.local`
 - [ ] Stock photos of worn parts (brake pad, chain/sprocket, cracked tyre, fork seal leak) → `public/photos/`
 - [ ] 5-slide pitch skeleton
 

@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, Flag, Loader2, Lock, Plus, ShieldCheck, Sparkles, Wrench, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { approveQuoteAction, createDisputeAction, escalateDisputeAction, evInterestAction } from "@/app/approve/[token]/actions";
+import dynamic from "next/dynamic";
 import { BikeDiagram } from "@/components/approve/bike-diagram";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ApprovalView, CustomerFinding, CustomerLine } from "@/lib/service/customer-view";
 import { SEVERITY_UI } from "@/lib/service/ui";
 import { cn } from "@/lib/utils";
+
+const BikeViewer = dynamic(() => import("@/components/three/bike-viewer").then((m) => m.BikeViewer), { ssr: false });
 
 const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Math.round(n));
 const WEIGHT = { CRITICAL: 18, HIGH: 10, MEDIUM: 5, LOW: 2 } as const;
@@ -105,12 +108,21 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
 
         {/* Bike + health */}
         <section className="rounded-2xl bg-background p-4 shadow-sm ring-1 ring-foreground/5">
-          <BikeDiagram
-            type={view.visit.vehicle_type}
-            hotspots={view.findings.map((f) => ({ key: f.hotspot_key, findingId: f.id, color: SEVERITY_UI[f.severity].hex, fixed: selected.has(f.id), label: f.title }))}
-            onSelect={scrollTo}
-          />
+          {view.visit.model3d ? (
+            <BikeViewer
+              model={view.visit.model3d}
+              hotspots={view.findings.map((f) => ({ key: f.hotspot_key, findingId: f.id, color: SEVERITY_UI[f.severity].hex, fixed: selected.has(f.id), label: f.title }))}
+              onSelect={scrollTo}
+            />
+          ) : (
+            <BikeDiagram
+              type={view.visit.vehicle_type}
+              hotspots={view.findings.map((f) => ({ key: f.hotspot_key, findingId: f.id, color: SEVERITY_UI[f.severity].hex, fixed: selected.has(f.id), label: f.title }))}
+              onSelect={scrollTo}
+            />
+          )}
           <p className="mt-1 text-center text-xs text-muted-foreground">{s("approve.tapHint")}</p>
+          {view.visit.model3d && <p className="text-center text-[10px] text-muted-foreground/70"><a href={view.visit.model3d.url} target="_blank" rel="noreferrer">3D: {view.visit.model3d.credit}</a></p>}
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Score label={s("approve.healthNow")} value={now} />
             <Score label={s("approve.healthAfter")} value={after} highlight />
