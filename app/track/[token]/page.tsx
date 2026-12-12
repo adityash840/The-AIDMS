@@ -60,9 +60,9 @@ async function Tracker({ params, searchParams }: Pick<PageProps<"/track/[token]"
   const firstName = b.customer.split(" ")[0];
 
   return (
-    <main lang={lang} className="min-h-dvh bg-muted/40 pb-10">
+    <main lang={lang} className="hud-canvas min-h-dvh pb-10">
       {/* Hero */}
-      <div className="hero-gradient px-4 pb-20 pt-5 text-primary-foreground">
+      <div className="hero-gradient px-4 pb-20 pt-5 text-foreground">
         <div className="mx-auto flex max-w-md items-center justify-between">
           <span className="text-sm font-medium opacity-90">{dealer}</span>
           <nav aria-label={t(lang, "common.language")} className="flex gap-1 rounded-full bg-white/15 p-1">
@@ -71,7 +71,7 @@ async function Tracker({ params, searchParams }: Pick<PageProps<"/track/[token]"
                 key={l}
                 href={`?lang=${l}`}
                 replace
-                className={cn("rounded-full px-2.5 py-1 text-xs font-medium transition", l === lang ? "bg-white text-primary" : "text-white/90 hover:bg-white/20")}
+                className={cn("rounded-full px-2.5 py-1 text-xs font-medium transition", l === lang ? "bg-cyan text-primary-foreground shadow-[0_0_14px_-2px_var(--cyan)]" : "text-foreground/80 hover:bg-white/10")}
               >
                 {LANGS[l].native}
               </Link>

@@ -61,11 +61,11 @@ export function AppSidebar({ dealerName, pathname }: { dealerName: string; pathn
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" render={<Link href="/" />}>
-              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-ember shadow-[inset_0_-2px_0_var(--ember)]">
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg border border-cyan/40 bg-cyan/10 text-cyan shadow-[0_0_16px_-4px_var(--cyan)]">
                 <Bike className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate font-heading text-base font-semibold tracking-tight">AiDMS</span>
+                <span className="truncate font-heading text-base font-bold uppercase tracking-[0.12em]">AiDMS</span>
                 <span className="truncate text-xs text-muted-foreground">{dealerName}</span>
               </div>
             </SidebarMenuButton>
@@ -83,7 +83,7 @@ export function AppSidebar({ dealerName, pathname }: { dealerName: string; pathn
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton isActive={isActive(item.href)} tooltip={item.label} render={<Link href={item.href} />} className="relative">
                       {isActive(item.href) && (
-                        <motion.span layoutId="nav-active" className="absolute inset-y-1.5 -left-2 w-[3px] rounded-full bg-ember" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
+                        <motion.span layoutId="nav-active" className="absolute inset-y-1.5 -left-2 w-[3px] rounded-full bg-cyan shadow-[0_0_12px_2px_var(--cyan)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
                       )}
                       <item.icon />
                       <span>{item.label}</span>

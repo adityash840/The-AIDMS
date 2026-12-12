@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { approveQuoteAction, createDisputeAction, escalateDisputeAction, evInterestAction } from "@/app/approve/[token]/actions";
 import dynamic from "next/dynamic";
 import { BikeDiagram } from "@/components/approve/bike-diagram";
-import { ScoreRing } from "@/components/motion/score-ring";
+import { Gauge } from "@/components/motion/gauge";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ApprovalView, CustomerFinding, CustomerLine } from "@/lib/service/customer-view";
 import { SEVERITY_UI } from "@/lib/service/ui";
@@ -75,14 +75,14 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
   ].filter((g) => g.items.length);
 
   return (
-    <main lang={view.lang} className="min-h-dvh bg-muted/40 pb-44">
+    <main lang={view.lang} className="hud-canvas min-h-dvh pb-44">
       {/* Hero */}
-      <div className="hero-gradient px-4 pb-16 pt-5 text-primary-foreground">
+      <div className="hero-gradient px-4 pb-16 pt-5 text-foreground">
         <div className="mx-auto flex max-w-md items-center justify-between">
           <span className="text-sm font-medium opacity-90">{view.dealer}</span>
           <nav aria-label={s("common.language")} className="flex gap-1 rounded-full bg-white/15 p-1">
             {view.offered.map((l) => (
-              <Link key={l.code} href={`?lang=${l.code}`} replace className={cn("rounded-full px-2.5 py-1 text-xs font-medium", l.code === view.lang ? "bg-white text-primary" : "text-white/90 hover:bg-white/20")}>{l.label}</Link>
+              <Link key={l.code} href={`?lang=${l.code}`} replace className={cn("rounded-full px-2.5 py-1 text-xs font-medium transition", l.code === view.lang ? "bg-cyan text-primary-foreground shadow-[0_0_14px_-2px_var(--cyan)]" : "text-foreground/80 hover:bg-white/10")}>{l.label}</Link>
             ))}
           </nav>
         </div>
@@ -125,9 +125,9 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
           <p className="mt-1 text-center text-xs text-muted-foreground">{s("approve.tapHint")}</p>
           {view.visit.model3d && <p className="text-center text-[10px] text-muted-foreground/70"><a href={view.visit.model3d.url} target="_blank" rel="noreferrer">3D: {view.visit.model3d.credit}</a></p>}
           <div className="mt-3 flex items-center justify-center gap-8">
-            <ScoreRing label={s("approve.healthNow")} value={now} size={88} />
-            <span className="text-2xl text-muted-foreground" aria-hidden>→</span>
-            <ScoreRing label={s("approve.healthAfter")} value={after} size={88} />
+            <Gauge label={s("approve.healthNow")} value={now} size={120} />
+            <span className="text-2xl text-cyan" aria-hidden>→</span>
+            <Gauge label={s("approve.healthAfter")} value={after} size={120} />
           </div>
         </section>
 

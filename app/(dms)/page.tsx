@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { AlertOctagon, AlertTriangle, ArrowRight, Bike, Bot, CalendarDays, Flame, Info, Inbox, PartyPopper, Sparkles, Users, Wrench } from "lucide-react";
 import { SalesChart } from "@/components/dashboard/sales-chart";
 import { CountUp } from "@/components/motion/count-up";
+import { Gauge } from "@/components/motion/gauge";
 import { BurnCounter } from "@/components/sales/burn-counter";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,7 +39,7 @@ async function Dashboard() {
     <div className="space-y-6">
       <div className="animate-rise flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-sm text-muted-foreground">{today} · {d.dealer}</p>
+          <p className="hud-label flex items-center gap-2"><span className="live-dot inline-block size-1.5 rounded-full bg-cyan shadow-[0_0_8px_var(--cyan)]" /> Live · {today} · {d.dealer}</p>
           <h1 className="mt-1 text-4xl md:text-5xl">{greet} <span className="inline-block origin-[70%_70%] animate-[wave_2.2s_ease-in-out_1]">👋</span></h1>
         </div>
         {d.festival && (
@@ -52,7 +53,8 @@ async function Dashboard() {
       <div className="stagger grid gap-4 lg:grid-cols-5">
         <Card className="ai-glow bg-gradient-to-br from-ember/[0.07] via-background to-background ring-0 lg:col-span-3">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-ember" /> {hour < 12 ? "Morning" : "Today's"} briefing</CardTitle>
+            <span className="scan" aria-hidden />
+            <CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-cyan" /> {hour < 12 ? "Morning" : "Today's"} briefing</CardTitle>
             <CardDescription>Written by Claude from today&apos;s numbers across sales, service and stock.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -80,13 +82,17 @@ async function Dashboard() {
       {/* KPIs */}
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi href="/inventory" icon={Flame} label="Holding cost of current stock" tone="text-red-600 dark:text-red-400"
+          gauge={<Gauge value={d.stock.burnPerDay} max={4000} zones="load" display={`₹${Math.round(d.stock.burnPerDay / 100) / 10}k`} size={84} label="per day" />}
           value={<BurnCounter burned={d.stock.burned} perDay={d.stock.burnPerDay} />}
           sub={`Since each bike arrived · now ${inr(d.stock.burnPerDay)}/day across ${d.stock.units} bikes`} />
-        <Kpi href="/service" icon={Wrench} label="Service bay" value={<CountUp value={d.service.arrived + d.service.awaiting + d.service.working + d.service.ready} />}
+        <Kpi href="/service" icon={Wrench} label="Service bay"
+          gauge={<Gauge value={d.service.arrived + d.service.awaiting + d.service.working + d.service.ready} max={d.bays} zones="load" size={84} label={`of ${d.bays} slots`} />} value={<CountUp value={d.service.arrived + d.service.awaiting + d.service.working + d.service.ready} />}
           sub={`${d.service.awaiting} awaiting customer · ${d.service.working} in work · ${d.service.ready} ready`} />
-        <Kpi href="/leads" icon={Users} label="Open leads" value={<CountUp value={d.leads.open} />}
+        <Kpi href="/leads" icon={Users} label="Open leads"
+          gauge={<Gauge value={d.leads.open - d.leads.coldRisk} max={Math.max(1, d.leads.open)} zones="health" display={`${Math.round(((d.leads.open - d.leads.coldRisk) / Math.max(1, d.leads.open)) * 100)}%`} size={84} label="active" />} value={<CountUp value={d.leads.open} />}
           sub={`${d.leads.hot} hot · ${d.leads.newToday} new today · ${d.leads.coldRisk} going cold`} />
-        <Kpi href="/bookings" icon={Bike} label="Sold, last 30 days" value={<CountUp value={d.sales.units30} />}
+        <Kpi href="/bookings" icon={Bike} label="Sold, last 30 days"
+          gauge={<Gauge value={d.sales.units30} max={Math.max(1, d.sales.target)} zones="health" display={`${Math.round((d.sales.units30 / Math.max(1, d.sales.target)) * 100)}%`} size={84} label="of OEM target" />} value={<CountUp value={d.sales.units30} />}
           sub={<>{inrShort(d.sales.value30)} ·{" "}<span className={salesDelta >= 0 ? "text-emerald-600" : "text-red-600"}>{salesDelta >= 0 ? "▲" : "▼"} {Math.abs(salesDelta)}% vs previous 30</span></>} />
       </div>
 
@@ -211,13 +217,16 @@ function AttentionRow({ a }: { a: Attention }) {
   );
 }
 
-function Kpi({ href, icon: Icon, label, value, sub, tone }: { href: string; icon: typeof Flame; label: string; value: React.ReactNode; sub: React.ReactNode; tone?: string }) {
+function Kpi({ href, icon: Icon, label, value, sub, tone, gauge }: { href: string; icon: typeof Flame; label: string; value: React.ReactNode; sub: React.ReactNode; tone?: string; gauge?: React.ReactNode }) {
   return (
     <Link href={href} className="group">
-      <Card className="lift h-full group-hover:ring-primary/30">
-        <CardHeader>
-          <CardDescription className="flex items-center justify-between">{label}<Icon className="size-4" /></CardDescription>
-          <CardTitle className={cn("display-num text-3xl", tone)}>{value}</CardTitle>
+      <Card className="lift h-full">
+        <CardHeader className="space-y-1">
+          <CardDescription className="hud-label flex items-center gap-1.5"><Icon className="size-3.5 text-cyan" />{label}</CardDescription>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className={cn("display-num min-w-0 text-2xl", tone)}>{value}</CardTitle>
+            {gauge && <div className="-my-2 -mr-2 shrink-0">{gauge}</div>}
+          </div>
           <CardDescription className="text-xs">{sub}</CardDescription>
         </CardHeader>
       </Card>

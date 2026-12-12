@@ -73,3 +73,12 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 - **AI:** Claude via the official `@anthropic-ai/sdk`, model `claude-haiku-5-5` (fast + low cost; set `LLM_MODEL=claude-opus-5-5` in `.env.local` to switch back), wrapped in `lib/llm.ts` → `structured({ system, prompt, schema, effort })` returns Zod-typed output, cached in `ai_cache`, with the server-side refusal fallback on models that support it (not Haiku). Key lives in `.env.local` (`ANTHROPIC_API_KEY`, git-ignored). `npm run llm:smoke` checks the key.
 - **Scripts:** `db:seed`, `models:download` (needs `SKETCHFAB_API_TOKEN`), `agents:dry`, `llm:smoke`.
 - **Credits:** every 3D model is CC-BY; show `model3d.credit` on a credits page/footer. Footer disclaimer: *"Demo project, not affiliated with any OEM."*
+
+## Handoff / current state (2026-12-12)
+- **Everything is built and pushed** (origin/master). All features above work; last full rehearsal on Haiku: 27/29 (both failures fixed and spot-checked since).
+- **UI:** "Neon Velocity" dark motorsport HUD (Chakra Petch display font, cyan + ember, speedometer gauges, entrances/count-ups). Continuous full-screen effects (speed streaks, road grid, card blur, scan sweep) were **removed for performance** after lag; keep new effects one-shot or small.
+- **Model:** `claude-haiku-5-5` (fast). Inspection ≈ 14 s. Switch back with `LLM_MODEL=claude-opus-5-5` in `.env.local`.
+- **Run it:** `npm run build` → `npx next start -p 3000` → http://localhost:3000. Reset demo data: stop the server, then `npm run db:seed` (Windows locks the DB while the server runs).
+- **Verify:** `npx next start -p 3123` in one terminal, `npm run rehearse` in another (screenshots in `.rehearsal/`). Costs a few Claude calls.
+- **Secrets:** `.env.local` (ANTHROPIC_API_KEY, SKETCHFAB_API_TOKEN) is git-ignored. The Anthropic key was shared in a chat log → rotate after the hackathon.
+- **Open items:** run one full rehearsal after the last UI changes; native-speaker review of mr/hi strings; test mic + 3D on a real phone; rotate the key.

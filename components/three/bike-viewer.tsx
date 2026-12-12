@@ -38,6 +38,8 @@ export function BikeViewer({ model, hotspots, onSelect, className, autoRotate = 
   return (
     <Boundary fallback={fallback}>
       <div className={cn("relative mx-auto aspect-[16/11] w-full max-w-md touch-none select-none", className)}>
+        {/* HUD glow behind the bike so dark paintwork stands out */}
+        <div className="pointer-events-none absolute inset-x-6 bottom-2 top-8 rounded-full bg-[radial-gradient(closest-side,oklch(0.86_0.15_195/0.28),transparent)] blur-xl" aria-hidden />
         {/* 2D diagram shows while the model streams in, then fades out */}
         <div className={cn("pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")} aria-hidden={ready}>
           <div className="w-full">{fallback}</div>
@@ -47,7 +49,9 @@ export function BikeViewer({ model, hotspots, onSelect, className, autoRotate = 
             <Scene model={model} hotspots={hotspots} onSelect={onSelect} onReady={() => setReady(true)} />
           </Suspense>
           <ambientLight intensity={0.5} />
-          <directionalLight position={[3, 5, 4]} intensity={1.6} />
+          <directionalLight position={[3, 5, 4]} intensity={1.8} />
+          <directionalLight position={[-3, 2, -4]} intensity={2.4} color="#5eead4" />
+          <directionalLight position={[4, 1, -3]} intensity={1.4} color="#fb923c" />
           <Environment resolution={128}>
             {/* local light panels: no HDR download needed on stage */}
             <Lightformer intensity={2.5} position={[0, 4, 2]} scale={[6, 2, 1]} />

@@ -98,7 +98,8 @@ export function dashboardData() {
     service: { arrived: vc("ARRIVED") + vc("INSPECTING"), awaiting: vc("AWAITING_APPROVAL"), working: vc("APPROVED") + vc("IN_PROGRESS"), ready: vc("READY"), unassignedBikes, stages: visits },
     disputes: disputes.length, warrantyDrafts, proposalCount, highProposals,
     leads: { open: leads.length, hot: leads.filter((l) => l.temperature === "HOT").length, newToday, coldRisk, unassigned: unassignedLeads, lostRevivable },
-    sales: { weeks, units30: sold30.length, unitsPrev: sold30Prev.length, value30: sold30.reduce((s, v) => s + v.price, 0) },
+    sales: { weeks, units30: sold30.length, unitsPrev: sold30Prev.length, value30: sold30.reduce((s, v) => s + v.price, 0), target: get<{ t: number }>("SELECT SUM(monthly_target) AS t FROM oem_terms")?.t ?? 0 },
+    bays: (get<{ n: number }>("SELECT COUNT(*) AS n FROM staff WHERE role = 'MECHANIC' AND active = 1")?.n ?? 4) * 3,
     today, hsrp, festival: festival ? { name: festival.name, date: festival.date, uplift: festival.uplift_pct, days: Math.ceil((new Date(festival.date).getTime() - Date.now()) / 864e5) } : null,
     attention,
   };
