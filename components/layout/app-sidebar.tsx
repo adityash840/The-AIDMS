@@ -45,9 +45,14 @@ const NAV = [
   },
 ];
 
-export function AppSidebar({ dealerName }: { dealerName: string }) {
-  const pathname = usePathname();
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+/** Highlights the current page. Reads the URL, so render it inside <Suspense>. */
+export function ActiveSidebar({ dealerName }: { dealerName: string }) {
+  return <AppSidebar dealerName={dealerName} pathname={usePathname()} />;
+}
+
+/** Pure sidebar; `pathname` null = no active item (used as the Suspense fallback). */
+export function AppSidebar({ dealerName, pathname }: { dealerName: string; pathname: string | null }) {
+  const isActive = (href: string) => (pathname === null ? false : href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   return (
     <Sidebar collapsible="icon">
