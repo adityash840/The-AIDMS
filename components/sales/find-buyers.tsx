@@ -33,7 +33,7 @@ export function FindBuyers({ stockId, bike, maxOffer }: { stockId: string; bike:
       {!result && (
         <div className="rounded-xl border border-dashed p-6 text-center">
           <Users className="mx-auto size-8 text-primary" />
-          <p className="mt-2 text-sm">Search every open, cold and lost lead, plus service customers who could switch, for people who&apos;d want <b>this exact bike</b>.</p>
+          <p className="mt-2 text-sm">Search every open, cold and lost lead for people who&apos;d want <b>this exact bike</b>.</p>
           <p className="mt-1 text-xs text-muted-foreground">Offers are capped at {inr(maxOffer)}, about one more month of holding cost.</p>
           <Button className="mt-4" onClick={run} disabled={pending}>
             {pending ? <Loader2 className="animate-spin" /> : <Sparkles />} {pending ? "Matching…" : "Find buyers"}
