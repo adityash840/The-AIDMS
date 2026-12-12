@@ -1,0 +1,95 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Bike, Box, ClipboardCheck, Gauge, MessageSquareWarning, Settings, ShieldCheck, Smartphone, Users, Wrench,
+} from "lucide-react";
+import {
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
+  SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarRail,
+} from "@/components/ui/sidebar";
+
+const NAV = [
+  { label: "Overview", items: [{ href: "/", label: "Dashboard", icon: Gauge }] },
+  {
+    label: "Sales",
+    items: [
+      { href: "/inventory", label: "Inventory", icon: Bike },
+      { href: "/leads", label: "Leads", icon: Users },
+    ],
+  },
+  {
+    label: "Service",
+    items: [
+      { href: "/service", label: "Service bay", icon: Wrench },
+      { href: "/disputes", label: "Quote disputes", icon: MessageSquareWarning },
+      { href: "/warranty", label: "Warranty claims", icon: ShieldCheck },
+    ],
+  },
+  {
+    label: "Setup",
+    items: [
+      { href: "/catalogue", label: "Parts & accessories", icon: Box },
+      { href: "/models", label: "3D models", icon: ClipboardCheck },
+      { href: "/settings", label: "Settings", icon: Settings },
+    ],
+  },
+];
+
+export function AppSidebar({ dealerName }: { dealerName: string }) {
+  const pathname = usePathname();
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton size="lg" render={<Link href="/" />}>
+              <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                <Bike className="size-4" />
+              </div>
+              <div className="grid flex-1 text-left leading-tight">
+                <span className="truncate font-semibold">AiDMS</span>
+                <span className="truncate text-xs text-muted-foreground">{dealerName}</span>
+              </div>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
+      <SidebarContent>
+        {NAV.map((group) => (
+          <SidebarGroup key={group.label}>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                {group.items.map((item) => (
+                  <SidebarMenuItem key={item.href}>
+                    <SidebarMenuButton isActive={isActive(item.href)} tooltip={item.label} render={<Link href={item.href} />}>
+                      <item.icon />
+                      <span>{item.label}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+              </SidebarMenu>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton tooltip="Customer view (demo)" render={<Link href="/approve/rahul-demo" target="_blank" />}>
+              <Smartphone />
+              <span>Customer view (demo)</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
