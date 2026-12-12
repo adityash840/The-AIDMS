@@ -14,7 +14,7 @@ export function approveQuote(token: string, findingIds: string[], accessoryIds: 
   const q = currentQuote(visit.id);
   if (!q || q.status !== "SENT") return { ok: false as const, error: "This quote can no longer be approved" };
 
-  const findings = all<{ id: string; system: string; coverage: string }>("SELECT id, system, coverage FROM findings WHERE visit_id = ?", visit.id);
+  const findings = all<{ id: string; system: string; coverage: string }>("SELECT id, system, coverage FROM findings WHERE visit_id = ? AND removed = 0", visit.id);
   const chosen = new Set(findingIds.filter((id) => findings.some((f) => f.id === id)));
   const declinedSafety = findings.filter((f) => !chosen.has(f.id) && ["BRAKES", "TYRES", "LIGHTS", "CONTROLS"].includes(f.system));
   if (declinedSafety.length && !ackDeclinedSafety) return { ok: false as const, error: "Please confirm you understand the risk of skipping safety items" };

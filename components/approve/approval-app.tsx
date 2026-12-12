@@ -187,7 +187,7 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
                       </div>
                       <p className="mt-2 text-sm">{f.explanation}</p>
                       <div className="mt-2 grid gap-1.5 text-sm">
-                        <p className="rounded-lg bg-red-500/5 px-2.5 py-1.5"><span className="font-medium text-red-700 dark:text-red-400">{s("approve.ifSkip")}: </span>{f.risk}</p>
+                        {f.risk && <p className="rounded-lg bg-red-500/5 px-2.5 py-1.5"><span className="font-medium text-red-700 dark:text-red-400">{s("approve.ifSkip")}: </span>{f.risk}</p>}
                         {f.delay && <p className="rounded-lg bg-amber-500/5 px-2.5 py-1.5"><span className="font-medium text-amber-700 dark:text-amber-400">{s("approve.delay")}: </span>{f.delay}</p>}
                       </div>
                       {disp?.reply && (

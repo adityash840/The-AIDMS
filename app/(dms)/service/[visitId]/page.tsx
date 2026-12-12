@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
-import { ArrowLeft, ExternalLink, MessageCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ExternalLink, ShieldCheck, Sparkles } from "lucide-react";
 import { GridSkeleton } from "@/components/layout/page-shell";
 import { DraftClaimButton } from "@/components/service/claim-actions";
 import { InspectionForm } from "@/components/service/inspection-form";
-import { FixButton, ReinspectButton, SendQuoteButton, StatusButton } from "@/components/service/quote-actions";
+import { EditQuoteButton, FixButton, ReinspectButton, SendQuoteMenu, StatusButton } from "@/components/service/quote-actions";
+import { QuoteEditor } from "@/components/service/quote-editor";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { all, get, setting } from "@/lib/db";
@@ -14,7 +15,7 @@ import { date, inr, relDays } from "@/lib/format";
 import { LANGS, isLang } from "@/lib/i18n";
 import { currentQuote, type QuoteLine } from "@/lib/service/quote";
 import { systemsFor, type Severity } from "@/lib/service/systems";
-import { FAIRNESS_UI, SEVERITY_UI, VISIT_STAGES } from "@/lib/service/ui";
+import { SEVERITY_UI, VISIT_STAGES } from "@/lib/service/ui";
 import { cn } from "@/lib/utils";
 
 export const metadata = { title: "Service visit" };
@@ -52,7 +53,7 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
   );
   if (!v) notFound();
 
-  const findings = all<F>("SELECT id, hotspot_key, title, mechanic_note, severity, coverage, customer_explanation FROM findings WHERE visit_id = ? ORDER BY rank_score DESC", visitId);
+  const findings = all<F>("SELECT id, hotspot_key, title, mechanic_note, severity, coverage, customer_explanation FROM findings WHERE visit_id = ? AND removed = 0 ORDER BY rank_score DESC", visitId);
   const quote = currentQuote(visitId);
   const lines = quote ? all<QuoteLine>("SELECT * FROM quote_lines WHERE quote_id = ? ORDER BY finding_id IS NOT NULL, rowid", quote.id) : [];
   const job = get<{ number: string; technician: string | null; eta: string | null; total: number; status: string }>("SELECT number, technician, eta, total, status FROM job_cards WHERE visit_id = ?", visitId);
@@ -62,12 +63,10 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
   const flaggedLines = lines.filter((l) => l.fairness_flag && !["OK"].includes(l.fairness_flag));
   const approveUrl = `/approve/${v.approval_token}`;
   const dealer = setting("dealer_name") ?? "Dealer";
-  const firstName = v.customer.split(" ")[0];
-  const waText = encodeURIComponent(
-    v.language === "mr" ? `नमस्कार ${firstName}, तुमच्या ${v.model} ची तपासणी पूर्ण झाली आहे. दुरुस्ती आणि खर्च पाहून मंजूर करा: ` :
-    v.language === "hi" ? `नमस्ते ${firstName}, आपकी ${v.model} की जांच पूरी हो गई है। मरम्मत और खर्च देखकर मंज़ूर करें: ` :
-    `Hi ${firstName}, your ${v.model} inspection is done. Review and approve the work here: `
-  );
+  const editable = quote?.status === "DRAFT";
+  // catalogue for the add-line form: only what fits this bike
+  const parts = editable ? all<{ part_no: string; name: string; price: number }>("SELECT part_no, name, price FROM parts WHERE (brand = '*' OR brand = ?) AND (vehicle_type = '*' OR vehicle_type = ?) ORDER BY system, name", v.brand, v.vehicle_type) : [];
+  const labour = editable ? all<{ code: string; name: string; std_hrs: number }>("SELECT code, name, std_hrs FROM labour_ops WHERE vehicle_type = '*' OR vehicle_type = ? ORDER BY system, name", v.vehicle_type) : [];
 
   return (
     <div className="space-y-6">
@@ -100,10 +99,13 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {/* Inspection */}
-          {findings.length === 0 && ["ARRIVED", "INSPECTING"].includes(v.status) && (
+          {!quote && ["ARRIVED", "INSPECTING"].includes(v.status) && (
             <Card>
               <CardHeader>
-                <CardTitle>Inspection</CardTitle>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <CardTitle>Inspection</CardTitle>
+                  <EditQuoteButton visitId={v.id} label="Skip AI · write quote manually" variant="ghost" />
+                </div>
                 <CardDescription>Mark each system, add notes or just speak. Claude ranks the problems, picks catalogue parts and writes customer explanations in {isLang(v.language) ? LANGS[v.language].name : "their language"}.</CardDescription>
               </CardHeader>
               <CardContent>
@@ -121,7 +123,7 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
                     <CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> Findings, ranked by criticality</CardTitle>
                     <CardDescription>Safety items (brakes, tyres, lights, controls) are never ranked below “Fix now”.</CardDescription>
                   </div>
-                  {quote?.status === "DRAFT" && <ReinspectButton visitId={v.id} />}
+                  {quote?.status === "DRAFT" && quote.version === 1 && <ReinspectButton visitId={v.id} />}
                 </div>
               </CardHeader>
               <CardContent className="space-y-2">
@@ -149,9 +151,18 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <CardTitle>Quote v{quote.version} <Badge variant="outline" className="ml-1">{quote.status.toLowerCase()}</Badge></CardTitle>
-                    <CardDescription>OEM list prices, OEM standard labour times, GST from settings. The fairness check runs before anything reaches the customer.</CardDescription>
+                    <CardDescription>
+                      {editable
+                        ? quote.version > 1
+                          ? `Editing a revision. The customer sees it (with what changed) once you send it again.`
+                          : "Edit quantities, prices, hours or cover inline; add parts, labour or a custom charge below. The fairness check re-runs on every change."
+                        : quote.status === "SENT"
+                          ? "Sent to the customer. Need a change? Edit it and re-send: they get the revised quote with what changed."
+                          : "OEM list prices, OEM standard labour times, GST from settings."}
+                    </CardDescription>
                   </div>
-                  {quote.status === "DRAFT" && <SendQuoteButton visitId={v.id} blocked={flaggedLines.length} />}
+                  {editable && <SendQuoteMenu visitId={v.id} blocked={flaggedLines.length} />}
+                  {quote.status === "SENT" && <EditQuoteButton visitId={v.id} />}
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -168,36 +179,14 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
                     </ul>
                   </div>
                 )}
-                <div className="overflow-x-auto rounded-lg border">
-                  <table className="w-full text-sm">
-                    <thead className="bg-muted/50 text-xs text-muted-foreground">
-                      <tr>
-                        <th className="px-3 py-2 text-left font-medium">Item</th>
-                        <th className="px-3 py-2 text-right font-medium">Rate</th>
-                        <th className="px-3 py-2 text-right font-medium">GST</th>
-                        <th className="px-3 py-2 text-right font-medium">Total</th>
-                        <th className="px-3 py-2 text-left font-medium">Check</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y">
-                      {lines.map((l) => {
-                        const fx = FAIRNESS_UI[l.fairness_flag ?? "OK"] ?? FAIRNESS_UI.OK;
-                        return (
-                          <tr key={l.id} className={cn(l.decision === "DECLINED" && "text-muted-foreground line-through")}>
-                            <td className="px-3 py-2">
-                              <p>{l.description}</p>
-                              <p className="text-xs text-muted-foreground">{l.kind === "PART" ? `${l.part_no} · list ${inr(l.oem_list_price)}` : l.kind === "LABOUR" ? `${l.labour_hrs} h × ${inr(l.labour_rate)} (std ${l.std_labour_hrs} h)` : l.kind.toLowerCase()}</p>
-                            </td>
-                            <td className="px-3 py-2 text-right tabular-nums">{l.kind === "LABOUR" ? inr((l.labour_hrs ?? 0) * (l.labour_rate ?? 0)) : inr(l.unit_price * l.qty)}</td>
-                            <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">{inr(l.tax_amount)}</td>
-                            <td className="px-3 py-2 text-right font-medium tabular-nums">{l.coverage !== "PAID" ? <span className="text-emerald-600">{l.coverage === "FREE" ? "Free" : "Warranty"}</span> : inr(l.line_total)}</td>
-                            <td className="px-3 py-2"><span className={cn("rounded px-1.5 py-0.5 text-[11px] font-medium", fx.className)}>{fx.label}</span></td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                <QuoteEditor
+                  quoteId={quote.id}
+                  editable={editable}
+                  lines={lines}
+                  findings={findings.map((f) => ({ id: f.id, title: f.title, severity: f.severity }))}
+                  parts={parts}
+                  labour={labour}
+                />
                 <div className="flex flex-wrap justify-end gap-6 text-sm">
                   <span>Value <b className="tabular-nums">{inr(quote.gross)}</b></span>
                   <span className="text-emerald-600">Covered <b className="tabular-nums">−{inr(quote.covered)}</b></span>
@@ -220,9 +209,7 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
                 <Link href={approveUrl} target="_blank" className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
                   Open customer view <ExternalLink className="size-3.5" />
                 </Link>
-                <a href={`https://wa.me/91${v.phone}?text=${waText}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700">
-                  <MessageCircle className="size-4" /> Send on WhatsApp
-                </a>
+                {quote.status === "SENT" && <SendQuoteMenu visitId={v.id} resend />}
                 <p className="text-xs text-muted-foreground">Message is pre-written in {isLang(v.language) ? LANGS[v.language].name : "the customer's language"} from {dealer}.</p>
               </CardContent>
             </Card>

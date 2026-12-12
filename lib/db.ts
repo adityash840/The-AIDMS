@@ -16,6 +16,9 @@ function open() {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const d = new DatabaseSync(DB_PATH);
   d.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
+  // lightweight migrations for databases seeded before a column existed
+  const findingCols = d.prepare("PRAGMA table_info(findings)").all() as { name: string }[];
+  if (findingCols.length && !findingCols.some((c) => c.name === "removed")) d.exec("ALTER TABLE findings ADD COLUMN removed INTEGER NOT NULL DEFAULT 0");
   return d;
 }
 
@@ -40,7 +43,9 @@ export function run(sql: string, ...params: SQLInputValue[]) {
   return db.prepare(sql).run(...params);
 }
 
+/** Run fn in a transaction. Re-entrant: a nested call joins the outer transaction. */
 export function tx<T>(fn: () => T): T {
+  if (db.isTransaction) return fn();
   db.exec("BEGIN");
   try {
     const out = fn();

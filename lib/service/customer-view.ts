@@ -46,7 +46,7 @@ export function approvalView(token: string, langParam?: string) {
   const lines = all<QuoteLine>("SELECT * FROM quote_lines WHERE quote_id = ? ORDER BY rowid", q.id);
   const SAFETY = new Set(["BRAKES", "TYRES", "LIGHTS", "CONTROLS"]);
   const findings: CustomerFinding[] = all<{ id: string; system: string; hotspot_key: string; severity: Severity; title: string; customer_explanation: string; risk_if_skipped: string; cost_if_delayed: string; coverage: string; translations: string }>(
-    "SELECT id, system, hotspot_key, severity, title, customer_explanation, risk_if_skipped, cost_if_delayed, coverage, translations FROM findings WHERE visit_id = ? ORDER BY rank_score DESC", v.id
+    "SELECT id, system, hotspot_key, severity, title, customer_explanation, risk_if_skipped, cost_if_delayed, coverage, translations FROM findings WHERE visit_id = ? AND removed = 0 ORDER BY rank_score DESC", v.id
   ).map((f) => {
     const tr = parseJson<Record<string, { title?: string; explanation?: string; risk?: string; delay?: string }>>(f.translations, {})[lang] ?? {};
     const fl = lines.filter((l) => l.finding_id === f.id).map(pickLine);

@@ -61,7 +61,7 @@ export function buildQuote(visitId: string) {
     }
 
     const findings = all<{ id: string; title: string; part_nos: string; labour_code: string | null; coverage: string }>(
-      "SELECT id, title, part_nos, labour_code, coverage FROM findings WHERE visit_id = ? ORDER BY rank_score DESC", visitId
+      "SELECT id, title, part_nos, labour_code, coverage FROM findings WHERE visit_id = ? AND removed = 0 ORDER BY rank_score DESC", visitId
     );
     for (const f of findings) {
       const coverage = (f.coverage === "WARRANTY" ? "WARRANTY" : "PAID") as QuoteLine["coverage"];

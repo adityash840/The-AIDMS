@@ -212,6 +212,7 @@ CREATE TABLE IF NOT EXISTS findings (
   part_nos             TEXT NOT NULL DEFAULT '[]',
   labour_code          TEXT,
   coverage             TEXT NOT NULL DEFAULT 'PAID', -- FREE | PAID | WARRANTY
+  removed              INTEGER NOT NULL DEFAULT 0,   -- advisor removed this item from the quote
   photo_url            TEXT,
   created_at           TEXT NOT NULL
 );
