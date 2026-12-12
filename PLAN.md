@@ -36,11 +36,10 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 3. **Rahul's phone** (`/approve/rahul-demo`, opens in मराठी): bike diagram with pulsing hotspots, health 40 → after repairs, every line with list price ✓ and standard time ✓, "cost of waiting", Claude-picked accessories (gloves for December).
 4. He taps **Question this charge** on the rear tyre ("replaced last year"). `/disputes`: Claude says **charge is fair**, with evidence (fitted at 33,000 km, now 48,500; list price; std time) and a polite Marathi reply → **Resolve & reply**. *(For a dispute that changes the quote, pick "Remove item" or "Price → OEM list" → v2 with an itemised diff on the customer's page.)*
 5. Rahul unticks a safety item → must acknowledge the risk → **Approve** → hotspots turn green → job card `JC-…` with ETA.
-6. EV bridge: 1,200 km/month → ~₹2,500/month saved → lead.
-7. Red Ola S1 X, 68 days in stock → *Find buyers* → Rahul + 4 lost "wanted red EV" leads.
-8. Voice CRM: "Rahul test-riding the red Ola on Sunday."
-9. OEM: Priya's in-warranty Apache fork seal (`visit_priya`): Claude + code mark it WARRANTY, so she pays ₹0 on ₹1,451 → 3C claim.
-
+6. **EV bridge** (visit page → "Upgrade opportunity"): fuel ₹2,625/mo → charging ₹288/mo, so he **saves ₹2,337/mo against a ₹2,272 EMI**, the switch pays for itself. Suggested bike: the **red Ola S1 X sitting 68 days**. "Write pitch" → Claude writes talking points + Marathi WhatsApp; Rahul also sees a green "Thinking of going electric?" card on his phone → taps "I'm interested" → hot lead for Sachin (Marathi, EV-trained).
+7. **Inventory** → red S1 X: live ₹ counter ticking, "x% of the margin already gone" → **Find buyers**: Claude ranks Varun first (lost only because red wasn't in stock, no discount needed), Deepak (EMI concern, ₹1,600 offer within the code cap), Rahul (in the bay right now), each with a personal opener in their language → WhatsApp / Add to pipeline.
+8. **AI agents** → Run coordinator: "Sachin, meet Rahul in the lounge", PDI for Ananya's delivery, HSRP fitment call for Meera… → approve.
+9. **OEM**: Priya's in-warranty Apache fork seals → ₹0 to her → **Warranty claims** → "Write 3C claim": Claude's audit flags missing photo + undocumented tube check (risk 65%) → Attach photo → 41% → Submit.
 ## Timeline
 | Time | Build |
 |---|---|

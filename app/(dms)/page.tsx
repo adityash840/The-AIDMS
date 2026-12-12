@@ -75,7 +75,7 @@ async function Dashboard() {
             {costliest.map((v) => {
               const band = agingBandStyle[v.band];
               return (
-                <div key={v.id} className="flex items-center justify-between gap-3 py-3">
+                <Link key={v.id} href={`/inventory/${v.id}`} className="-mx-2 flex items-center justify-between gap-3 rounded-md px-2 py-3 hover:bg-muted/60">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{v.brand} {v.model} <span className="text-muted-foreground">· {v.color}</span></p>
                     <p className="text-xs text-muted-foreground">{v.days} days in stock · {inr(v.perDay)}/day</p>
@@ -84,7 +84,7 @@ async function Dashboard() {
                     <span className={`rounded-md px-2 py-0.5 text-xs font-medium ring-1 ${band.className}`}>{band.label}</span>
                     <span className="w-20 text-right font-semibold tabular-nums text-red-600 dark:text-red-400">{inr(v.burned)}</span>
                   </div>
-                </div>
+                </Link>
               );
             })}
           </CardContent>

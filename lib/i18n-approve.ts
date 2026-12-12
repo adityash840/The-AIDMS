@@ -2,6 +2,12 @@
 type Dict = Record<string, string>;
 
 export const approveEn: Dict = {
+  "approve.ev.title": "Thinking of going electric?",
+  "approve.ev.body": "You ride about {km} km a month. On the {ev} you'd spend about {save} less on fuel every month, and your bike could be worth about {exchange} in exchange.",
+  "approve.ev.emi": "Estimated EMI {emi}/month vs fuel savings of {save}/month.",
+  "approve.ev.cta": "I'm interested, call me",
+  "approve.ev.done": "Thanks! Our team will call you.",
+  "approve.ev.note": "All figures are estimates.",
   "approve.title": "Service update",
   "approve.preparing": "Your mechanic is still inspecting your bike. You'll get a message as soon as the report is ready.",
   "approve.healthNow": "Bike health today",
@@ -69,6 +75,12 @@ export const approveEn: Dict = {
 };
 
 export const approveHi: Dict = {
+  "approve.ev.title": "इलेक्ट्रिक पर जाने का सोच रहे हैं?",
+  "approve.ev.body": "आप महीने में लगभग {km} किमी चलाते हैं। {ev} पर आपका पेट्रोल का खर्च हर महीने लगभग {save} कम होगा, और आपकी बाइक की एक्सचेंज कीमत लगभग {exchange} हो सकती है।",
+  "approve.ev.emi": "अनुमानित EMI {emi}/महीना, और पेट्रोल की बचत {save}/महीना।",
+  "approve.ev.cta": "मुझे दिलचस्पी है, कॉल करें",
+  "approve.ev.done": "धन्यवाद! हमारी टीम आपको कॉल करेगी।",
+  "approve.ev.note": "सभी आंकड़े अनुमानित हैं।",
   "approve.title": "सर्विस अपडेट",
   "approve.preparing": "मैकेनिक अभी आपकी बाइक की जांच कर रहे हैं। रिपोर्ट तैयार होते ही आपको मैसेज मिलेगा।",
   "approve.healthNow": "आज बाइक की सेहत",
@@ -136,6 +148,12 @@ export const approveHi: Dict = {
 };
 
 export const approveMr: Dict = {
+  "approve.ev.title": "इलेक्ट्रिककडे वळायचा विचार करताय?",
+  "approve.ev.body": "तुम्ही महिन्याला सुमारे {km} किमी चालवता. {ev} वर तुमचा पेट्रोलचा खर्च दर महिन्याला सुमारे {save} ने कमी होईल, आणि तुमच्या गाडीची एक्सचेंज किंमत सुमारे {exchange} होऊ शकते.",
+  "approve.ev.emi": "अंदाजे EMI {emi}/महिना, आणि पेट्रोलची बचत {save}/महिना.",
+  "approve.ev.cta": "मला आवड आहे, कॉल करा",
+  "approve.ev.done": "धन्यवाद! आमची टीम तुम्हाला कॉल करेल.",
+  "approve.ev.note": "सर्व आकडे अंदाजे आहेत.",
   "approve.title": "सर्व्हिस अपडेट",
   "approve.preparing": "मेकॅनिक अजून तुमची गाडी तपासत आहेत. रिपोर्ट तयार होताच तुम्हाला मेसेज येईल.",
   "approve.healthNow": "आज गाडीची स्थिती",

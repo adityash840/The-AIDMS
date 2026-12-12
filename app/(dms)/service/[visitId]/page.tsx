@@ -6,12 +6,14 @@ import { ArrowLeft, ExternalLink, MessageCircle, ShieldCheck, Sparkles } from "l
 import { GridSkeleton } from "@/components/layout/page-shell";
 import { DraftClaimButton } from "@/components/service/claim-actions";
 import { InspectionForm } from "@/components/service/inspection-form";
+import { UpgradeCard, UpgradeIcon } from "@/components/service/upgrade-card";
 import { FixButton, ReinspectButton, SendQuoteButton, StatusButton } from "@/components/service/quote-actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { all, get, setting } from "@/lib/db";
 import { date, inr, relDays } from "@/lib/format";
 import { LANGS, isLang } from "@/lib/i18n";
+import { upgradeFor } from "@/lib/sales/ev-bridge";
 import { currentQuote, type QuoteLine } from "@/lib/service/quote";
 import { systemsFor, type Severity } from "@/lib/service/systems";
 import { FAIRNESS_UI, SEVERITY_UI, VISIT_STAGES } from "@/lib/service/ui";
@@ -58,6 +60,8 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
   const job = get<{ number: string; technician: string | null; eta: string | null; total: number; status: string }>("SELECT number, technician, eta, total, status FROM job_cards WHERE visit_id = ?", visitId);
   const history = all<{ date: string; km: number; description: string; amount: number }>("SELECT date, km, description, amount FROM service_history WHERE owned_vehicle_id = ? ORDER BY date DESC LIMIT 5", v.owned_vehicle_id);
   const underWarranty = new Date(v.warranty_until).getTime() > Date.now();
+  const upgrade = upgradeFor(visitId);
+  const hasUpgradeLead = !!get("SELECT 1 FROM leads l JOIN owned_vehicles o ON o.customer_id = l.customer_id WHERE o.id = ? AND l.source = 'SERVICE_BRIDGE'", v.owned_vehicle_id);
   const stageIdx = VISIT_STAGES.findIndex((s) => s.status === v.status);
   const flaggedLines = lines.filter((l) => l.fairness_flag && !["OK"].includes(l.fairness_flag));
   const approveUrl = `/approve/${v.approval_token}`;
@@ -248,6 +252,18 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
                   {v.status === "IN_PROGRESS" && <StatusButton visitId={v.id} to="READY" label="Mark ready" />}
                   {v.status === "READY" && <StatusButton visitId={v.id} to="DELIVERED" label="Deliver" />}
                 </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {upgrade && (
+            <Card className="border-emerald-500/40">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2"><UpgradeIcon className="size-4 text-emerald-600" /> Upgrade opportunity</CardTitle>
+                <CardDescription>{v.customer.split(" ")[0]} rides ~{upgrade.current.monthlyKm.toLocaleString("en-IN")} km/month on a {upgrade.current.age}-year-old petrol bike.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <UpgradeCard u={upgrade} phone={v.phone} hasLead={hasUpgradeLead} />
               </CardContent>
             </Card>
           )}

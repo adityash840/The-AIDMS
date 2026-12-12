@@ -2,6 +2,8 @@
 
 import { refresh } from "next/cache";
 import { after } from "next/server";
+import { get } from "@/lib/db";
+import { createUpgradeLead, upgradeFor } from "@/lib/sales/ev-bridge";
 import { approveQuote } from "@/lib/service/approve";
 import { createDispute, escalateDispute, triageDispute, type DisputeReason } from "@/lib/service/disputes";
 
@@ -29,4 +31,16 @@ export async function createDisputeAction(token: string, findingId: string, reas
 export async function escalateDisputeAction(disputeId: string) {
   escalateDispute(disputeId);
   refresh();
+}
+
+// ---------------------------------------------------------------- EV upgrade interest
+
+/** Customer taps "I'm interested" on the EV card → hot lead for an EV-trained salesperson. */
+export async function evInterestAction(token: string) {
+  const v = get<{ id: string }>("SELECT id FROM service_visits WHERE approval_token = ?", token);
+  const u = v ? upgradeFor(v.id) : null;
+  if (!u) return { ok: false as const };
+  createUpgradeLead(u, "Customer tapped “I'm interested” on the EV card of their service approval page.");
+  refresh();
+  return { ok: true as const };
 }

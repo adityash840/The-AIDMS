@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { get, run } from "@/lib/db";
+import { createUpgradeLead, upgradeFor, upgradePitch } from "@/lib/sales/ev-bridge";
 import { analyseInspection, type ChecklistEntry } from "@/lib/service/analyse";
 import { currentQuote, fixLine } from "@/lib/service/quote";
 
@@ -43,4 +44,24 @@ export async function setVisitStatus(visitId: string, status: "IN_PROGRESS" | "R
   if (status === "READY") run("UPDATE job_cards SET status = 'DONE' WHERE visit_id = ?", visitId);
   if (status === "DELIVERED") run("UPDATE job_cards SET status = 'CLOSED' WHERE visit_id = ?", visitId);
   refresh();
+}
+
+// ---------------------------------------------------------------- service → sales (EV upgrade)
+
+export async function upgradePitchAction(visitId: string) {
+  const u = upgradeFor(visitId);
+  if (!u) return { ok: false as const, error: "Not an upgrade candidate" };
+  try {
+    return { ok: true as const, pitch: await upgradePitch(u) };
+  } catch (e) {
+    return { ok: false as const, error: (e as Error).message };
+  }
+}
+
+export async function createUpgradeLeadAction(visitId: string, note: string) {
+  const u = upgradeFor(visitId);
+  if (!u) return null;
+  const id = createUpgradeLead(u, note || "Service advisor flagged an EV upgrade opportunity during service.");
+  refresh();
+  return id;
 }
