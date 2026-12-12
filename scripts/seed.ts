@@ -33,7 +33,8 @@ const pick = <T,>(xs: readonly T[]): T => xs[Math.floor(rand() * xs.length)];
 const id = (p: string) => `${p}_${Math.floor(rand() * 36 ** 8).toString(36).padStart(8, "0")}`;
 const NOW = Date.now();
 const daysAgo = (d: number, h = 10) => new Date(NOW - d * 864e5 + (h - 10) * 36e5).toISOString();
-const daysAhead = (d: number, h = 11) => new Date(NOW + d * 864e5 + (h - 10) * 36e5).toISOString();
+// future times land on the hour (IST wall clock) so schedules read naturally
+const daysAhead = (d: number, h = 11) => { const t = new Date(NOW + d * 864e5); t.setUTCHours(h - 5, 30, 0, 0); return t.toISOString(); };
 const yearsAgo = (y: number) => daysAgo(Math.round(y * 365));
 const vin = (prefix: string) => prefix + Array.from({ length: 9 }, () => "ABCDEFGHJKLMNPRSTUVWXYZ0123456789"[int(0, 32)]).join("");
 
@@ -256,7 +257,7 @@ for (let i = 0; i < 96; i++) {
   const [modelName, , colors] = salesMix.find(([, w]) => (r -= w) < 0) ?? salesMix[0];
   const c = catalogue.find((x) => x.model === modelName)!;
   const color = pick(colors);
-  const soldDaysAgo = int(1, 120);
+  const soldDaysAgo = 1 + ((i * 37 + int(0, 5)) % 120); // spread evenly over 120 days
   insert("stock_vehicles", {
     id: id("stk"), vin: vin(c.vp), brand: c.brand, model: c.model, variant: c.variant, vehicle_type: c.type, fuel_type: c.fuel, color,
     engine_cc: c.cc, price: c.price, cost: Math.round(c.price * 0.92), arrived_at: daysAgo(soldDaysAgo + int(5, 40)), status: "SOLD",
@@ -421,7 +422,10 @@ for (const l of leadSeeds) {
   const assigned = open && rand() < 0.2 ? null : pick(SALES);
   insert("leads", {
     id: lid, customer_id: l.cust.id, stock_vehicle_id: l.stock ?? null, assigned_to: assigned, interest: l.interest, budget: l.budget, source: l.source, stage: l.stage,
-    lost_reason: l.lost_reason ?? null, notes: l.notes, created_at: daysAgo(l.dAgo), updated_at: daysAgo(Math.max(0, l.dAgo - int(0, 10))),
+    lost_reason: l.lost_reason ?? null, notes: l.notes, created_at: daysAgo(l.dAgo),
+    // open leads: mostly recent activity; closed leads: stale
+    updated_at: daysAgo(open ? Math.min(l.dAgo, int(0, 9)) : Math.max(0, l.dAgo - int(0, 10))),
+    temperature: !open ? null : ["TEST_RIDE", "NEGOTIATION"].includes(l.stage) ? "HOT" : l.stage === "CONTACTED" ? "WARM" : rand() < 0.5 ? "WARM" : "COLD",
   });
   l.chats.forEach((content, i) => insert("interactions", { id: id("int"), lead_id: lid, type: i === 0 ? "VISIT" : "CALL", content, created_at: daysAgo(Math.max(0, l.dAgo - i * 3)) }));
   if (l.stage === "TEST_RIDE")

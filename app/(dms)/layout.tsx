@@ -13,16 +13,16 @@ export default function DmsLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<AppSidebar dealerName={DEALER_NAME} pathname={null} />}>
         <ActiveSidebar dealerName={DEALER_NAME} />
       </Suspense>
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mx-1 h-4" />
-          <span className="text-sm text-muted-foreground">Multi-brand dealer group · Bajaj · TVS · Yamaha · Ola Electric</span>
+          <span className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">Multi-brand dealer group · Bajaj · TVS · Yamaha · Ola Electric</span>
           <div className="ml-auto flex items-center gap-2">
             <VoiceCapture />
           </div>
         </header>
-        <main className="flex-1">{children}</main>
+        <main className="min-w-0 flex-1">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
