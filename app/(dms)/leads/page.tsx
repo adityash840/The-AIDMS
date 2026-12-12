@@ -10,7 +10,7 @@ const TYPE_LABEL: Record<string, string> = { EV_SCOOTER: "EV scooter", SCOOTER: 
 
 export default function LeadsPage() {
   return (
-    <PageShell title="Leads" description="Every enquiry from walk-in to delivery. Leads also arrive from voice notes, the service bay (EV upgrades) and Find buyers.">
+    <PageShell title="Leads" description="Every enquiry from walk-in to delivery. Leads also arrive from voice notes and Find buyers.">
       <Leads />
     </PageShell>
   );

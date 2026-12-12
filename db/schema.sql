@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS leads (
   assigned_to      TEXT REFERENCES staff(id),
   interest         TEXT NOT NULL DEFAULT '{}', -- {vehicleType,fuel,brands,colors,usage,monthlyKm}
   budget           INTEGER,
-  source           TEXT NOT NULL,  -- WALK_IN | VOICE | PHONE | SERVICE_BRIDGE | MATCHMAKING | WEBSITE
+  source           TEXT NOT NULL,  -- WALK_IN | VOICE | PHONE | MATCHMAKING | WEBSITE
   stage            TEXT NOT NULL,  -- NEW | CONTACTED | TEST_RIDE | NEGOTIATION | WON | LOST
   lost_reason      TEXT,
   score            INTEGER,

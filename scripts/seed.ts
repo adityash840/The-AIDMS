@@ -62,9 +62,6 @@ const settings: Record<string, string | number> = {
   gst_labour: 18,
   floor_plan_rate: 11,         // % per year interest on stock
   daily_depreciation: 0.03,    // % of price per day
-  petrol_price: 105,           // INR / litre
-  electricity_tariff: 8,       // INR / kWh
-  ev_kwh_per_km: 0.03,
   quote_valid_hours: 48,
   dispute_sla_mins: 30,
   std_time_tolerance: 15,      // % over OEM standard time before flagging
