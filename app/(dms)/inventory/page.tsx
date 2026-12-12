@@ -4,8 +4,8 @@ import { PageShell } from "@/components/layout/page-shell";
 import { InventoryGrid, type InvRow } from "@/components/sales/inventory-grid";
 import { BurnCounter } from "@/components/sales/burn-counter";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { all, settingNum } from "@/lib/db";
-import { aging } from "@/lib/aging";
+import { all } from "@/lib/db";
+import { aging, holdingRates } from "@/lib/aging";
 import { inr, inrShort } from "@/lib/format";
 import { candidatesFor } from "@/lib/sales/matchmaking";
 
@@ -13,7 +13,7 @@ export const metadata = { title: "Inventory" };
 
 export default function InventoryPage() {
   return (
-    <PageShell title="Inventory" description="Every bike on the lot with what it costs you each day it doesn't sell (floor-plan interest + depreciation). Aging bikes can find their own buyers.">
+    <PageShell title="Inventory" description="Every bike on the lot with what it costs you each day it doesn't sell (inventory funding interest + storage, insurance and upkeep). Aging bikes can find their own buyers.">
       <Inventory />
     </PageShell>
   );
@@ -21,7 +21,7 @@ export default function InventoryPage() {
 
 async function Inventory() {
   await connection();
-  const rates = { floorPlanRate: settingNum("floor_plan_rate", 11), dailyDepreciation: settingNum("daily_depreciation", 0.03) };
+  const rates = holdingRates();
   const rows: InvRow[] = all<Omit<InvRow, "days" | "perDay" | "burned" | "band" | "matches"> & { arrived_at: string }>(
     "SELECT id, brand, model, variant, color, vehicle_type, fuel_type, price, cost, status, arrived_at FROM stock_vehicles WHERE status IN ('IN_STOCK','RESERVED')"
   ).map((r) => {

@@ -146,7 +146,7 @@ const StockReview = z.object({
 });
 
 const STOCK_SYSTEM = `You are the purchasing manager of a multi-brand two-wheeler dealership in India.
-A rules engine has drafted purchase orders per OEM from sales velocity, lead times, festival uplift, unmet customer demand, waiting bookings and floor-plan credit.
+A rules engine has drafted purchase orders per OEM from sales velocity, lead times, festival uplift, unmet customer demand, waiting bookings and each OEM's inventory-funding credit limit.
 Review each draft like a careful owner spending their own credit line:
 - You may reduce quantities or drop lines, but never increase a quantity above the draft and never add a model/colour that is not in the draft.
 - Consider OEM schemes (e.g. incentives that need a minimum volume), MOQs, upcoming festivals, slow movers and aging stock.
@@ -179,7 +179,7 @@ export async function runStock(trigger = "MANUAL", onStep?: (s: Step) => void): 
       try {
         log.push("ai", `Asking Claude (${MODEL}) to review the drafts like a careful owner…`);
         const input = {
-          drafts: live.map((d) => ({ brand: d.brand, leadTimeDays: d.leadTimeDays, moq: d.moq, scheme: d.scheme, floorPlan: { used: d.floorPlanUsed, limit: d.floorPlanLimit }, notes: d.notes, lines: d.lines.map((l) => ({ model: l.model, color: l.color, qty: l.qty, unitCost: l.unitCost, why: l.reason })) })),
+          drafts: live.map((d) => ({ brand: d.brand, leadTimeDays: d.leadTimeDays, moq: d.moq, scheme: d.scheme, creditLimit: { used: d.floorPlanUsed, limit: d.floorPlanLimit }, notes: d.notes, lines: d.lines.map((l) => ({ model: l.model, color: l.color, qty: l.qty, unitCost: l.unitCost, why: l.reason })) })),
           flaggedSkus: flagged.map((s) => ({ brand: s.brand, model: s.model, color: s.color, flags: s.flags, onHand: s.onHand, inTransit: s.inTransit, oldestAgeDays: s.oldestAgeDays })),
           parts: partsOk ? parts.map((p) => ({ name: p.name, stock: p.stock, reorderLevel: p.reorderLevel, qty: p.qty })) : [],
         };

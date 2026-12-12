@@ -1,5 +1,5 @@
-import { all, get, settingNum } from "@/lib/db";
-import { aging } from "@/lib/aging";
+import { all, get } from "@/lib/db";
+import { aging, holdingRates } from "@/lib/aging";
 
 /**
  * OEM stock agent: deterministic replenishment maths.
@@ -9,7 +9,7 @@ import { aging } from "@/lib/aging";
  *                    + 0.5 × unmetDemand (lost/open leads asking for this colour)
  *                    + unallocated bookings
  *   suggestedQty   = ceil(need) − onHand − inTransit           (≥ 0)
- * then per OEM: respect MOQ and the floor-plan credit limit.
+ * then per OEM: respect MOQ and the OEM's inventory-funding credit limit.
  * The LLM reviews these drafts, adds qualitative judgement and writes the rationale.
  */
 export type SkuSignal = {
@@ -30,7 +30,7 @@ export type PartReorder = { partNo: string; name: string; brand: string; stock: 
 const COVER_DAYS = 21;
 
 export function computeStockSignals(now = Date.now()) {
-  const rates = { floorPlanRate: settingNum("floor_plan_rate", 11), dailyDepreciation: settingNum("daily_depreciation", 0.03) };
+  const rates = holdingRates();
   const state = get<{ value: string }>("SELECT value FROM settings WHERE key = 'dealer_state'")?.value ?? "*";
   const terms = all<{ brand: string; lead_time_days: number; moq: number; floor_plan_limit: number; current_scheme: string | null }>("SELECT * FROM oem_terms");
   const termOf = (b: string) => terms.find((t) => t.brand === b);
@@ -120,14 +120,14 @@ export function computeStockSignals(now = Date.now()) {
       s.suggestedQty = 0;
       s.reasons.push(`Do not reorder: oldest unit ${s.oldestAgeDays} days on the lot`);
     } else if (s.velocityPerDay < 0.03 && s.backlog === 0 && s.suggestedQty > 0) {
-      // < ~1 sale/month: enquiries alone don't justify tying up floor-plan credit
+      // < ~1 sale/month: enquiries alone don't justify tying up credit
       s.flags.push("ORDER_ON_BOOKING");
       s.suggestedQty = 0;
       s.reasons.push("Low velocity: order only against a confirmed booking");
     }
   }
 
-  // Build PO drafts per OEM within MOQ + floor-plan credit
+  // Build PO drafts per OEM within MOQ + credit limit
   const drafts: PoDraft[] = [];
   for (const t of terms) {
     const brandSkus = [...skus.values()].filter((s) => s.brand === t.brand);
@@ -144,7 +144,7 @@ export function computeStockSignals(now = Date.now()) {
     for (const s of ranked) {
       const affordable = Math.max(0, Math.floor(headroom / s.unitCost));
       const qty = Math.min(s.suggestedQty, affordable);
-      if (qty < s.suggestedQty) notes.push(`${s.model} ${s.color}: trimmed ${s.suggestedQty}→${qty} by floor-plan credit`);
+      if (qty < s.suggestedQty) notes.push(`${s.model} ${s.color}: trimmed ${s.suggestedQty}→${qty} by the OEM credit limit`);
       if (qty <= 0) continue;
       headroom -= qty * s.unitCost;
       lines.push({ model: s.model, variant: s.variant, color: s.color, qty, unitCost: s.unitCost, reason: s.reasons.join("; ") });

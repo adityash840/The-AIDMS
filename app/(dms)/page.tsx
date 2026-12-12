@@ -131,7 +131,7 @@ async function Dashboard() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Costliest bikes on the lot</CardTitle>
-            <CardDescription>Floor-plan interest + depreciation since arrival. Open one to find buyers.</CardDescription>
+            <CardDescription>Inventory funding interest + upkeep since arrival. Open one to find buyers.</CardDescription>
           </CardHeader>
           <CardContent className="divide-y">
             {d.stock.aged.length === 0 && <p className="text-sm text-muted-foreground">No bike older than 60 days.</p>}

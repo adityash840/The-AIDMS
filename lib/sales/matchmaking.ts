@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { all, get, insert, newId, nowIso, parseJson, run, settingNum } from "@/lib/db";
-import { aging } from "@/lib/aging";
+import { all, get, insert, newId, nowIso, parseJson, run } from "@/lib/db";
+import { aging, holdingRates, interestPerDay, upkeepPerDay } from "@/lib/aging";
 import { inr } from "@/lib/format";
 import { LANGS, isLang } from "@/lib/i18n";
 import { structured } from "@/lib/llm";
@@ -22,11 +22,11 @@ type Stock = { id: string; brand: string; model: string; variant: string; color:
 export function stockWithAging(id: string) {
   const s = get<Stock>("SELECT id, brand, model, variant, color, vehicle_type, fuel_type, price, cost, arrived_at, status FROM stock_vehicles WHERE id = ?", id);
   if (!s) return null;
-  const rates = { floorPlanRate: settingNum("floor_plan_rate", 11), dailyDepreciation: settingNum("daily_depreciation", 0.03) };
+  const rates = holdingRates();
   const a = aging(s, rates);
   // Max offer: one more month of holding cost, capped at 3% of price
   const maxOffer = Math.round(Math.min(s.price * 0.03, a.perDay * 30) / 100) * 100;
-  return { ...s, ...a, maxOffer, interestPerDay: (s.cost * rates.floorPlanRate) / 100 / 365, deprPerDay: (s.price * rates.dailyDepreciation) / 100 };
+  return { ...s, ...a, maxOffer, interestPerDay: interestPerDay(s, rates), upkeepPerDay: upkeepPerDay(s, rates) };
 }
 
 export function candidatesFor(stockId: string): Candidate[] {

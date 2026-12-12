@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { all, get, setting, settingNum } from "@/lib/db";
-import { aging } from "@/lib/aging";
+import { all, get, setting } from "@/lib/db";
+import { aging, holdingRates } from "@/lib/aging";
 import { inr } from "@/lib/format";
 import { structured } from "@/lib/llm";
 
@@ -11,7 +11,7 @@ import { structured } from "@/lib/llm";
 export type Attention = { level: "critical" | "warning" | "info"; area: string; text: string; href: string };
 
 export function dashboardData() {
-  const rates = { floorPlanRate: settingNum("floor_plan_rate", 11), dailyDepreciation: settingNum("daily_depreciation", 0.03) };
+  const rates = holdingRates();
   const stock = all<{ id: string; brand: string; model: string; color: string; price: number; cost: number; arrived_at: string; status: string }>(
     "SELECT id, brand, model, color, price, cost, arrived_at, status FROM stock_vehicles WHERE status IN ('IN_STOCK','RESERVED')"
   ).map((s) => ({ ...s, ...aging(s, rates) }));

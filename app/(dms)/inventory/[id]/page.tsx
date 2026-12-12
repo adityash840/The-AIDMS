@@ -51,8 +51,8 @@ async function Bike({ params }: { params: PageProps<"/inventory/[id]">["params"]
             <CardDescription>{s.days} days on the lot · <b>{inr(s.perDay)}</b> every day it waits</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-muted-foreground">Floor-plan interest</span><span className="tabular-nums">{inr(s.interestPerDay)}/day</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Depreciation</span><span className="tabular-nums">{inr(s.deprPerDay)}/day</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Inventory funding interest</span><span className="tabular-nums">{inr(s.interestPerDay)}/day</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Storage, insurance &amp; upkeep</span><span className="tabular-nums">{inr(s.upkeepPerDay)}/day</span></div>
             <div className="flex justify-between border-t pt-2"><span className="text-muted-foreground">Dealer margin left</span><span className="font-medium tabular-nums">{inr(margin - s.burned)} <span className="text-xs text-muted-foreground">of {inr(margin)}</span></span></div>
             <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-red-500" style={{ width: `${Math.min(100, (s.burned / margin) * 100)}%` }} /></div>
             <p className="text-xs text-muted-foreground">{Math.round((s.burned / margin) * 100)}% of the margin on this bike is already gone.</p>

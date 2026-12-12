@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { all, get, insert, newId, nowIso, parseJson, run, setting, settingNum, tx } from "@/lib/db";
-import { aging } from "@/lib/aging";
+import { all, get, insert, newId, nowIso, parseJson, run, setting, tx } from "@/lib/db";
+import { aging, holdingRates } from "@/lib/aging";
 import { inr } from "@/lib/format";
 import { LANGS, isLang, type Lang } from "@/lib/i18n";
 import { structured } from "@/lib/llm";
@@ -35,7 +35,7 @@ export function bookTestRide(leadId: string, whenIso: string, stockId: string | 
 
 /** In-stock bikes that fit an interest; oldest first so sales also clears aging stock. */
 export function matchingStock(it: Interest, limit = 3) {
-  const rates = { floorPlanRate: settingNum("floor_plan_rate", 11), dailyDepreciation: settingNum("daily_depreciation", 0.03) };
+  const rates = holdingRates();
   const rows = all<{ id: string; brand: string; model: string; color: string; price: number; cost: number; arrived_at: string; vehicle_type: string; fuel_type: string }>(
     "SELECT id, brand, model, color, price, cost, arrived_at, vehicle_type, fuel_type FROM stock_vehicles WHERE status = 'IN_STOCK'"
   );

@@ -60,8 +60,8 @@ const settings: Record<string, string | number> = {
   labour_rate: 400,            // INR per hour
   gst_parts: 18,               // % (configurable; verify current GST rates)
   gst_labour: 18,
-  floor_plan_rate: 11,         // % per year interest on stock
-  daily_depreciation: 0.03,    // % of price per day
+  inventory_interest_rate: 11, // % per year: dealer's inventory-funding (trade advance) interest
+  daily_upkeep_pct: 0.005,     // % of price per day: storage, stock insurance, upkeep (with interest ≈ 2% of price per 2 unsold months, FADA's figure)
   quote_valid_hours: 48,
   dispute_sla_mins: 30,
   std_time_tolerance: 15,      // % over OEM standard time before flagging

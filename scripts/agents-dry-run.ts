@@ -16,7 +16,7 @@ for (const s of computeCoordinatorSignals()) {
 const { drafts, skus, parts } = computeStockSignals();
 console.log("\n=== OEM stock agent ===");
 for (const d of drafts) {
-  console.log(`\n${d.brand}: lead time ${d.leadTimeDays}d · floor plan ${inr(d.floorPlanUsed)} / ${inr(d.floorPlanLimit)} · PO total ${inr(d.total)}`);
+  console.log(`\n${d.brand}: lead time ${d.leadTimeDays}d · credit ${inr(d.floorPlanUsed)} / ${inr(d.floorPlanLimit)} · PO total ${inr(d.total)}`);
   if (d.scheme) console.log(`  scheme: ${d.scheme}`);
   for (const l of d.lines) console.log(`  + ${l.qty} × ${l.model} ${l.color}  (${l.reason})`);
   for (const n of d.notes) console.log(`  ! ${n}`);
