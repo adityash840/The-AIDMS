@@ -9,14 +9,15 @@
     "lint": "eslint",
     "db:seed": "tsx scripts/seed.ts",
     "models:download": "tsx scripts/download-models.ts",
-    "agents:dry": "tsx scripts/agents-dry-run.ts"
+    "agents:dry": "tsx scripts/agents-dry-run.ts",
+    "llm:smoke": "tsx --env-file=.env.local scripts/llm-smoke.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@base-ui/react": "^1.9.0",
     "@dnd-kit/core": "^6.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
-    "ai": "^7.1.5",
     "class-variance-authority": "^0.7.1",
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
