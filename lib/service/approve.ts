@@ -5,6 +5,8 @@ import { currentQuote, lineMoney, recomputeTotals } from "./quote";
  * Customer approves a subset of findings (+ optional accessories). Creates the job card,
  * marks declined lines, and drafts warranty claims for approved warranty findings.
  * Declining a safety item requires an explicit acknowledgement (dealer liability).
+ * Approving nothing at all (no repairs, no service package, no accessories) declines the
+ * quote: no job card, and the bike is ready for pickup.
  */
 export function approveQuote(token: string, findingIds: string[], accessoryIds: string[], ackDeclinedSafety: boolean) {
   const visit = get<{ id: string; status: string; mechanic: string | null }>(
@@ -19,13 +21,24 @@ export function approveQuote(token: string, findingIds: string[], accessoryIds: 
   const declinedSafety = findings.filter((f) => !chosen.has(f.id) && ["BRAKES", "TYRES", "LIGHTS", "CONTROLS"].includes(f.system));
   if (declinedSafety.length && !ackDeclinedSafety) return { ok: false as const, error: "Please confirm you understand the risk of skipping safety items" };
 
+  const accessories = accessoryIds.filter((id) => get("SELECT 1 FROM accessories WHERE id = ?", id));
+  const hasPackage = !!get("SELECT 1 FROM quote_lines WHERE quote_id = ? AND finding_id IS NULL AND accessory_id IS NULL", q.id);
+  const declined = chosen.size === 0 && accessories.length === 0 && !hasPackage;
+
   tx(() => {
     // per-line decisions (base package lines stay approved)
     for (const l of all<{ id: string; finding_id: string | null }>("SELECT id, finding_id FROM quote_lines WHERE quote_id = ?", q.id))
       if (l.finding_id) run("UPDATE quote_lines SET decision = ? WHERE id = ?", chosen.has(l.finding_id) ? "APPROVED" : "DECLINED", l.id);
 
+    if (declined) {
+      recomputeTotals(q.id);
+      run("UPDATE quotes SET status = 'DECLINED' WHERE id = ?", q.id);
+      run("UPDATE service_visits SET status = 'READY' WHERE id = ?", visit.id);
+      return;
+    }
+
     // accessories become ACCESSORY lines
-    for (const accId of accessoryIds) {
+    for (const accId of accessories) {
       const a = get<{ id: string; name: string; price: number; tax_rate: number }>("SELECT id, name, price, tax_rate FROM accessories WHERE id = ?", accId);
       if (!a) continue;
       const m = lineMoney("ACCESSORY", 1, a.price, null, null, a.tax_rate);
@@ -54,6 +67,6 @@ export function approveQuote(token: string, findingIds: string[], accessoryIds: 
       if (!get("SELECT 1 FROM warranty_claims WHERE finding_id = ?", f.id))
         insert("warranty_claims", { id: newId(), finding_id: f.id, visit_id: visit.id, status: "DRAFT", issues: [], created_at: nowIso() });
   });
-  return { ok: true as const };
+  return { ok: true as const, declined };
 }
 

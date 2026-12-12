@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, Flag, Loader2, Lock, Plus, ShieldCheck, Sparkles, Wrench } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, Flag, Loader2, Lock, Plus, ShieldCheck, Sparkles, Wrench, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { approveQuoteAction, createDisputeAction, escalateDisputeAction } from "@/app/approve/[token]/actions";
 import dynamic from "next/dynamic";
@@ -35,6 +35,7 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
   });
   const [accs, setAccs] = useState<Set<string>>(() => new Set(view.accessories.filter((a) => a.added).map((a) => a.id)));
   const [ack, setAck] = useState(false);
+  const [nudge, setNudge] = useState(false);
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [disputeFor, setDisputeFor] = useState<CustomerFinding | null>(null);
   const [pending, start] = useTransition();
@@ -53,17 +54,22 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
   const disputeOf = (id: string) => view.disputes.find((d) => d.finding_id === id);
 
   const toggle = (id: string) => !locked && setSelected((x) => { const n = new Set(x); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const preset = (p: "essential" | "recommended" | "all") =>
-    setSelected(new Set(view.findings.filter((f) => p === "all" || f.severity === "CRITICAL" || f.severity === "HIGH" || (p === "recommended" && f.severity === "MEDIUM")).map((f) => f.id)));
+  const preset = (p: "essential" | "recommended" | "all" | "none") =>
+    !locked && setSelected(new Set(p === "none" ? [] : view.findings.filter((f) => p === "all" || f.severity === "CRITICAL" || f.severity === "HIGH" || (p === "recommended" && f.severity === "MEDIUM")).map((f) => f.id)));
   const scrollTo = (id: string) => {
     setOpen((o) => new Set(o).add(id));
     document.getElementById(`f-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  function approve() {
+  // nothing ticked → the main button declines the repairs instead of approving
+  const declining = selected.size === 0 && accs.size === 0;
+  const needAck = declinedSafety.length > 0 && !ack;
+
+  function submit() {
+    if (needAck) { setNudge(true); toast.warning(s("approve.ackFirst")); return; }
     start(async () => {
       const r = await approveQuoteAction(view.token, [...selected], [...accs], ack);
-      if (r.ok) { toast.success(s("approve.done.title")); router.refresh(); }
+      if (r.ok) { toast.success(r.declined ? s("approve.declined.title") : s("approve.done.title")); router.refresh(); }
       else toast.error(r.error);
     });
   }
@@ -107,6 +113,14 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
           </section>
         )}
 
+        {/* All repairs declined */}
+        {view.quote?.status === "DECLINED" && (
+          <section className="rounded-2xl bg-background p-5 shadow-sm ring-1 ring-foreground/10">
+            <p className="flex items-center gap-2 text-lg font-semibold"><XCircle className="size-5 text-muted-foreground" /> {s("approve.declined.title")}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{s("approve.declined.body")}</p>
+          </section>
+        )}
+
         {/* Bike + health */}
         <section className="rounded-2xl bg-background p-4 shadow-sm ring-1 ring-foreground/5">
           {view.visit.model3d ? (
@@ -146,7 +160,7 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
         {/* Presets */}
         {!locked && view.findings.length > 0 && (
           <div className="flex gap-2">
-            {(["essential", "recommended", "all"] as const).map((p) => (
+            {(["essential", "recommended", "all", "none"] as const).map((p) => (
               <button key={p} onClick={() => preset(p)} className="flex-1 rounded-full border bg-background px-3 py-2 text-xs font-medium shadow-xs hover:border-primary hover:text-primary">{s(`approve.pkg.${p}`)}</button>
             ))}
           </div>
@@ -262,10 +276,13 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
         <div className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur">
           <div className="mx-auto max-w-md space-y-2 px-4 py-3">
             {!locked && declinedSafety.length > 0 && (
-              <label className="flex items-start gap-2 rounded-lg bg-red-500/10 p-2 text-xs text-red-800 dark:text-red-300">
-                <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} className="mt-0.5" />
+              <label className={cn("flex items-start gap-2 rounded-lg bg-red-500/10 p-2 text-xs text-red-800 dark:text-red-300", nudge && !ack && "ring-2 ring-red-500")}>
+                <input type="checkbox" checked={ack} onChange={(e) => { setAck(e.target.checked); setNudge(false); }} className="mt-0.5 size-4" />
                 <span><AlertTriangle className="mr-1 inline size-3.5" />{s("approve.declinedWarn", { n: declinedSafety.length })} {s("approve.ack")}</span>
               </label>
+            )}
+            {!locked && declining && (
+              <p className="text-xs text-muted-foreground">{view.baseLines.length ? s("approve.declineNote.service") : s("approve.declineNote.none")}</p>
             )}
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -275,13 +292,21 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
               </div>
               {!locked ? (
                 <button
-                  onClick={approve}
-                  disabled={pending || (declinedSafety.length > 0 && !ack)}
-                  className="inline-flex h-12 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground shadow-md transition disabled:opacity-50"
+                  onClick={submit}
+                  disabled={pending}
+                  className={cn(
+                    "inline-flex h-12 items-center gap-2 rounded-xl px-5 font-semibold shadow-md transition disabled:opacity-50",
+                    declining && !view.baseLines.length ? "border border-red-500/50 bg-background text-red-600 dark:text-red-400" : "bg-primary text-primary-foreground",
+                    needAck && "opacity-70"
+                  )}
                 >
-                  {pending ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-5" />}
-                  {pending ? s("approve.approving") : s("approve.approveBtn", { n: selected.size })}
+                  {pending ? <Loader2 className="size-4 animate-spin" /> : declining && !view.baseLines.length ? <XCircle className="size-5" /> : <CheckCircle2 className="size-5" />}
+                  {pending
+                    ? declining ? s("approve.declining") : s("approve.approving")
+                    : declining ? s("approve.declineBtn") : selected.size ? s("approve.approveBtn", { n: selected.size }) : s("approve.confirmBtn")}
                 </button>
+              ) : view.quote.status === "DECLINED" ? (
+                <span className="inline-flex items-center gap-1.5 rounded-xl bg-muted px-4 py-2 text-sm font-semibold text-muted-foreground"><XCircle className="size-4" /> {s("approve.declined.title")}</span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600/10 px-4 py-2 text-sm font-semibold text-emerald-700"><CheckCircle2 className="size-4" /> {view.job?.number}</span>
               )}

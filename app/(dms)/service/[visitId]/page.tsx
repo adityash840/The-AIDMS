@@ -158,11 +158,14 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
                           : "Edit quantities, prices, hours or cover inline; add parts, labour or a custom charge below. The fairness check re-runs on every change."
                         : quote.status === "SENT"
                           ? "Sent to the customer. Need a change? Edit it and re-send: they get the revised quote with what changed."
+                          : quote.status === "DECLINED"
+                          ? "The customer declined all repairs. If they change their mind, revise the quote and send it again."
                           : "OEM list prices, OEM standard labour times, GST from settings."}
                     </CardDescription>
                   </div>
                   {editable && <SendQuoteMenu visitId={v.id} blocked={flaggedLines.length} />}
                   {quote.status === "SENT" && <EditQuoteButton visitId={v.id} />}
+                  {quote.status === "DECLINED" && <EditQuoteButton visitId={v.id} label="Revise quote" />}
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -203,13 +206,14 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
             <Card>
               <CardHeader>
                 <CardTitle>Customer link</CardTitle>
-                <CardDescription>{v.status === "AWAITING_APPROVAL" ? "Waiting for the customer to review." : "Customer has responded."}</CardDescription>
+                <CardDescription>{v.status === "AWAITING_APPROVAL" ? "Waiting for the customer to review." : quote.status === "DECLINED" ? "Customer declined all repairs. No job card; the bike is ready for pickup." : "Customer has responded."}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-2">
                 <Link href={approveUrl} target="_blank" className="flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
                   Open customer view <ExternalLink className="size-3.5" />
                 </Link>
                 {quote.status === "SENT" && <SendQuoteMenu visitId={v.id} resend />}
+                {quote.status === "DECLINED" && v.status === "READY" && <StatusButton visitId={v.id} to="DELIVERED" label="Hand over bike" />}
                 <p className="text-xs text-muted-foreground">Message is pre-written in {isLang(v.language) ? LANGS[v.language].name : "the customer's language"} from {dealer}.</p>
               </CardContent>
             </Card>

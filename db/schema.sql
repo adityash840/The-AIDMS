@@ -221,7 +221,7 @@ CREATE TABLE IF NOT EXISTS quotes (
   id          TEXT PRIMARY KEY,
   visit_id    TEXT NOT NULL REFERENCES service_visits(id),
   version     INTEGER NOT NULL,
-  status      TEXT NOT NULL,  -- DRAFT | SENT | APPROVED | SUPERSEDED
+  status      TEXT NOT NULL,  -- DRAFT | SENT | APPROVED | DECLINED | SUPERSEDED
   valid_until TEXT NOT NULL,
   gross       INTEGER NOT NULL DEFAULT 0,  -- full value incl. tax
   covered     INTEGER NOT NULL DEFAULT 0,  -- free service + warranty deductions

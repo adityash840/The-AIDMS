@@ -113,6 +113,7 @@ const stringKeys: Record<string, true> = Object.fromEntries(
     "approve.dispute.title", "approve.dispute.PRICE_HIGH", "approve.dispute.NOT_NEEDED", "approve.dispute.DIDNT_ASK", "approve.dispute.UNCLEAR", "approve.dispute.OTHER",
     "approve.dispute.comment", "approve.dispute.send", "approve.dispute.sla", "approve.dispute.status.OPEN", "approve.dispute.status.UNDER_REVIEW", "approve.dispute.status.RESOLVED",
     "approve.dispute.status.ESCALATED", "approve.dispute.yours", "approve.dispute.reply", "approve.dispute.escalate",
+    "approve.pkg.none", "approve.declineBtn", "approve.declining", "approve.confirmBtn", "approve.declineNote.service", "approve.declineNote.none", "approve.ackFirst", "approve.declined.title", "approve.declined.body",
     "severity.CRITICAL", "severity.HIGH", "severity.MEDIUM", "severity.LOW", "common.disclaimer", "common.language",
   ].map((k) => [k, true])
 );

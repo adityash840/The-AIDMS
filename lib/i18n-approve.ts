@@ -66,6 +66,15 @@ export const approveEn: Dict = {
   "severity.HIGH": "Fix now",
   "severity.MEDIUM": "Soon",
   "severity.LOW": "Advisory",
+  "approve.pkg.none": "None",
+  "approve.declineBtn": "Decline repairs",
+  "approve.declining": "Sending…",
+  "approve.confirmBtn": "Confirm",
+  "approve.declineNote.service": "Only your service package will be done.",
+  "approve.declineNote.none": "No work will be done. You can pick up your bike.",
+  "approve.ackFirst": "Please tick the box above to continue",
+  "approve.declined.title": "Repairs declined",
+  "approve.declined.body": "No work will be done. Your bike is ready for pickup. Changed your mind? Just tell your service advisor.",
 };
 
 export const approveHi: Dict = {
@@ -133,6 +142,15 @@ export const approveHi: Dict = {
   "severity.HIGH": "अभी ठीक करें",
   "severity.MEDIUM": "जल्द",
   "severity.LOW": "जानकारी",
+  "approve.pkg.none": "कुछ नहीं",
+  "approve.declineBtn": "मरम्मत मना करें",
+  "approve.declining": "भेजा जा रहा है…",
+  "approve.confirmBtn": "पक्का करें",
+  "approve.declineNote.service": "सिर्फ़ आपका सर्विस पैकेज किया जाएगा।",
+  "approve.declineNote.none": "कोई काम नहीं किया जाएगा। आप अपनी बाइक ले जा सकते हैं।",
+  "approve.ackFirst": "आगे बढ़ने के लिए ऊपर वाले बॉक्स पर टिक करें",
+  "approve.declined.title": "मरम्मत मना कर दी गई",
+  "approve.declined.body": "कोई काम नहीं किया जाएगा। आपकी बाइक ले जाने के लिए तैयार है। मन बदले तो अपने सर्विस एडवाइज़र को बताएं।",
 };
 
 export const approveMr: Dict = {
@@ -200,4 +218,13 @@ export const approveMr: Dict = {
   "severity.HIGH": "आत्ताच दुरुस्त करा",
   "severity.MEDIUM": "लवकरच",
   "severity.LOW": "माहिती",
+  "approve.pkg.none": "काहीही नाही",
+  "approve.declineBtn": "दुरुस्त्या नाकारा",
+  "approve.declining": "पाठवत आहे…",
+  "approve.confirmBtn": "निश्चित करा",
+  "approve.declineNote.service": "फक्त तुमचे सर्व्हिस पॅकेज केले जाईल.",
+  "approve.declineNote.none": "कोणतेही काम केले जाणार नाही. तुम्ही तुमची गाडी घेऊन जाऊ शकता.",
+  "approve.ackFirst": "पुढे जाण्यासाठी वरील चौकटीत खूण करा",
+  "approve.declined.title": "दुरुस्त्या नाकारल्या",
+  "approve.declined.body": "कोणतेही काम केले जाणार नाही. तुमची गाडी घेऊन जाण्यासाठी तयार आहे. विचार बदलला तर तुमच्या सर्व्हिस सल्लागाराला सांगा.",
 };

@@ -45,12 +45,12 @@ export function ensureDraft(visitId: string): string {
     }
     if (q.status === "DRAFT") return q.id;
     if (q.status === "APPROVED") throw new Error("This quote is approved and a job card exists; it can no longer be edited.");
-    // SENT → clone into the next version as a draft
+    // SENT or DECLINED → clone into the next version as a draft
     const id = newId();
     insert("quotes", { id, visit_id: visitId, version: q.version + 1, status: "DRAFT", valid_until: q.valid_until, created_at: nowIso() });
     for (const l of all<QuoteLine>("SELECT * FROM quote_lines WHERE quote_id = ? ORDER BY rowid", q.id)) {
       const { id: _old, quote_id: _q, ...rest } = l; // eslint-disable-line @typescript-eslint/no-unused-vars
-      insert("quote_lines", { id: newId(), quote_id: id, ...rest });
+      insert("quote_lines", { id: newId(), quote_id: id, ...rest, decision: l.finding_id ? "PENDING" : l.decision });
     }
     run("UPDATE quotes SET status = 'SUPERSEDED' WHERE id = ?", q.id);
     run("UPDATE service_visits SET status = 'INSPECTING' WHERE id = ?", visitId);
