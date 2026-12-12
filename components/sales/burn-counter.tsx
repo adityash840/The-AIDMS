@@ -1,19 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 
-/** Live "money burned" counter: ticks up every second at perDay/86400 per second. */
+/**
+ * Live "money burned" counter. All counters on a page share ONE timer and write their
+ * text directly to the DOM (no React re-render per tick), so 30+ counters cost almost nothing.
+ */
+type Sub = { el: HTMLElement; burned: number; perDay: number; start: number };
+const subs = new Set<Sub>();
+let timer: ReturnType<typeof setInterval> | null = null;
+const fmt = (v: number) => `₹${v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+function tick() {
+  const now = Date.now();
+  for (const s of subs) s.el.textContent = fmt(s.burned + ((now - s.start) / 1000) * (s.perDay / 86400));
+}
+
 export function BurnCounter({ burned, perDay, className }: { burned: number; perDay: number; className?: string }) {
-  const [extra, setExtra] = useState(0);
+  const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    const start = Date.now();
-    const id = setInterval(() => setExtra(((Date.now() - start) / 1000) * (perDay / 86400)), 1000);
-    return () => clearInterval(id);
-  }, [perDay]);
-  const v = burned + extra;
-  return (
-    <span className={className} suppressHydrationWarning>
-      ₹{v.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-    </span>
-  );
+    if (!ref.current) return;
+    const sub: Sub = { el: ref.current, burned, perDay, start: Date.now() };
+    subs.add(sub);
+    if (!timer) timer = setInterval(tick, 1000);
+    return () => {
+      subs.delete(sub);
+      if (!subs.size && timer) { clearInterval(timer); timer = null; }
+    };
+  }, [burned, perDay]);
+  return <span ref={ref} className={className} suppressHydrationWarning>{fmt(burned)}</span>;
 }

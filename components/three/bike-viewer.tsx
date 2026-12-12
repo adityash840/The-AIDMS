@@ -30,7 +30,7 @@ const SCOOTER_REL: Partial<Record<string, [number, number, number]>> = {
   controls: [0.78, 0.95, 0.8], headlight: [0.82, 0.74, 0.3], indicators: [0.08, 0.52, 0.4], forks: [0.86, 0.45, 0.7], battery: [0.42, 0.5, 0.5], engine: [0.32, 0.28, 0.7],
 };
 
-export function BikeViewer({ model, hotspots, onSelect, className, autoRotate = true }: { model: ModelConfig | null; hotspots: Hotspot[]; onSelect?: (findingId: string) => void; className?: string; autoRotate?: boolean }) {
+export function BikeViewer({ model, hotspots, onSelect, className, autoRotate = false }: { model: ModelConfig | null; hotspots: Hotspot[]; onSelect?: (findingId: string) => void; className?: string; autoRotate?: boolean }) {
   const [webgl] = useState(() => typeof window !== "undefined" && !!document.createElement("canvas").getContext("webgl2"));
   const [ready, setReady] = useState(false);
   const fallback = <BikeDiagram type={model?.type ?? "MOTORCYCLE"} hotspots={hotspots} onSelect={onSelect} />;
@@ -39,12 +39,12 @@ export function BikeViewer({ model, hotspots, onSelect, className, autoRotate = 
     <Boundary fallback={fallback}>
       <div className={cn("relative mx-auto aspect-[16/11] w-full max-w-md touch-none select-none", className)}>
         {/* HUD glow behind the bike so dark paintwork stands out */}
-        <div className="pointer-events-none absolute inset-x-6 bottom-2 top-8 rounded-full bg-[radial-gradient(closest-side,oklch(0.86_0.15_195/0.28),transparent)] blur-xl" aria-hidden />
+        <div className="pointer-events-none absolute inset-x-6 bottom-2 top-8 rounded-full bg-[radial-gradient(closest-side,oklch(0.86_0.15_195/0.18),transparent)]" aria-hidden />
         {/* 2D diagram shows while the model streams in, then fades out */}
         <div className={cn("pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")} aria-hidden={ready}>
           <div className="w-full">{fallback}</div>
         </div>
-        <Canvas dpr={[1, 2]} camera={{ position: [0.4, 0.72, 2.9], fov: 34 }} gl={{ antialias: true, alpha: true }} className={cn("transition-opacity duration-500", ready ? "opacity-100" : "opacity-0")}>
+        <Canvas frameloop="demand" dpr={[1, 1.5]} camera={{ position: [0.4, 0.72, 2.9], fov: 34 }} gl={{ antialias: true, alpha: true }} className={cn("transition-opacity duration-500", ready ? "opacity-100" : "opacity-0")}>
           <Suspense fallback={null}>
             <Scene model={model} hotspots={hotspots} onSelect={onSelect} onReady={() => setReady(true)} />
           </Suspense>
@@ -52,13 +52,13 @@ export function BikeViewer({ model, hotspots, onSelect, className, autoRotate = 
           <directionalLight position={[3, 5, 4]} intensity={1.8} />
           <directionalLight position={[-3, 2, -4]} intensity={2.4} color="#5eead4" />
           <directionalLight position={[4, 1, -3]} intensity={1.4} color="#fb923c" />
-          <Environment resolution={128}>
+          <Environment resolution={64} frames={1}>
             {/* local light panels: no HDR download needed on stage */}
             <Lightformer intensity={2.5} position={[0, 4, 2]} scale={[6, 2, 1]} />
             <Lightformer intensity={1.2} position={[-4, 1, -2]} rotation-y={Math.PI / 2} scale={[4, 2, 1]} />
             <Lightformer intensity={1.2} position={[4, 1, 3]} rotation-y={-Math.PI / 2} scale={[4, 2, 1]} />
           </Environment>
-          <ContactShadows position={[0, 0.001, 0]} opacity={0.45} scale={4} blur={2.4} far={1.5} />
+          <ContactShadows frames={1} position={[0, 0.001, 0]} opacity={0.45} scale={4} blur={2.4} far={1.5} resolution={256} />
           <OrbitControls makeDefault enablePan={false} minDistance={2} maxDistance={4.5} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2.05} target={[0, 0.56, 0]} autoRotate={autoRotate} autoRotateSpeed={0.8} />
         </Canvas>
       </div>

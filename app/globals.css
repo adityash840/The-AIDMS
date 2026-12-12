@@ -164,79 +164,31 @@
 
 
 /* =====================================================================
-   NEON VELOCITY - motorsport HUD motion system
-   Everything below is disabled under prefers-reduced-motion (end of file).
+   MINIMAL HUD - flat dark panels, cyan accent, no continuous animation.
+   Only short one-shot entrances (opacity + small translate, GPU-cheap).
    ===================================================================== */
 
-/* ---------- canvas: glows + speed streaks (+ .road-grid element) ---------- */
-.hud-canvas { position: relative; isolation: isolate; background: var(--background); }
-.hud-canvas::before {
-  content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
-  background:
-    radial-gradient(50rem 26rem at 80% -8%, oklch(0.86 0.15 195 / 0.16), transparent 70%),
-    radial-gradient(36rem 22rem at 5% 105%, oklch(0.72 0.2 40 / 0.14), transparent 70%),
-    linear-gradient(to bottom, transparent 55%, oklch(0.86 0.15 195 / 0.05));
-}
-/* (animated speed streaks + moving road grid removed for performance) */
+.hud-canvas { background: var(--background); }
 
-/* ---------- entrances: speed-blur slide ---------- */
-@keyframes zoom-in {
-  from { opacity: 0; transform: translateX(-28px) skewX(-6deg); filter: blur(8px); }
-  60% { filter: blur(0); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-.animate-rise { animation: zoom-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.stagger > * { animation: zoom-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.stagger > *:nth-child(1) { animation-delay: 0.03s; }
-.stagger > *:nth-child(2) { animation-delay: 0.09s; }
-.stagger > *:nth-child(3) { animation-delay: 0.15s; }
-.stagger > *:nth-child(4) { animation-delay: 0.21s; }
-.stagger > *:nth-child(5) { animation-delay: 0.27s; }
-.stagger > *:nth-child(6) { animation-delay: 0.33s; }
-.stagger > *:nth-child(7) { animation-delay: 0.39s; }
-.stagger > *:nth-child(8) { animation-delay: 0.45s; }
-.stagger > *:nth-child(n + 9) { animation-delay: 0.5s; }
+/* entrances: quick fade-up, no blur/skew filters */
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.animate-rise { animation: enter 0.3s ease-out both; }
+.stagger > * { animation: enter 0.3s ease-out both; }
+.stagger > *:nth-child(2) { animation-delay: 0.04s; }
+.stagger > *:nth-child(3) { animation-delay: 0.08s; }
+.stagger > *:nth-child(n + 4) { animation-delay: 0.12s; }
 
-/* ---------- HUD panels: glass + corner brackets + hover glow ---------- */
-.dark [data-slot="card"] {
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.05), 0 0 0 1px oklch(0.86 0.15 195 / 0.1), 0 20px 50px -30px oklch(0 0 0 / 0.8);
-  position: relative;
-}
-.dark [data-slot="card"]::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background:
-    linear-gradient(var(--cyan), var(--cyan)) top left / 14px 1.5px no-repeat,
-    linear-gradient(var(--cyan), var(--cyan)) top left / 1.5px 14px no-repeat,
-    linear-gradient(var(--cyan), var(--cyan)) bottom right / 14px 1.5px no-repeat,
-    linear-gradient(var(--cyan), var(--cyan)) bottom right / 1.5px 14px no-repeat;
-  opacity: 0.75;
-}
-.lift { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease; }
-.lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 0 0 1px oklch(0.86 0.15 195 / 0.5), 0 0 30px -4px oklch(0.86 0.15 195 / 0.4), 0 24px 50px -28px oklch(0 0 0 / 0.9) !important;
-}
+/* flat panels */
+.dark [data-slot="card"] { box-shadow: none; }
+.lift { transition: border-color 0.15s ease, background-color 0.15s ease; }
+.lift:hover { background-color: color-mix(in oklch, var(--cyan) 4%, var(--card)); }
+.dark .lift:hover { box-shadow: 0 0 0 1px oklch(0.86 0.15 195 / 0.35); }
 
-/* ---------- AI panels: rotating border + scan-line sweep ---------- */
-@property --ai-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-@keyframes ai-spin { to { --ai-angle: 360deg; } }
-.ai-glow { position: relative; isolation: isolate; }
-.ai-glow::before {
-  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from var(--ai-angle), var(--cyan), oklch(0.6 0.2 260), var(--ember), var(--cyan));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: ai-spin 8s linear infinite;
-}
-.scan {
-  position: absolute; inset: 0; pointer-events: none; border-radius: inherit; overflow: hidden;
-  background:
-    repeating-linear-gradient(to bottom, oklch(1 0 0 / 0.03) 0 1px, transparent 1px 3px),
-    linear-gradient(to bottom, transparent 0%, oklch(0.86 0.15 195 / 0.13) 48%, transparent 52%);
-  background-size: 100% 100%, 100% 260%;
-}
-@keyframes scan { 0% { background-position: 0 0, 0 -120%; } 100% { background-position: 0 0, 0 220%; } }
+/* AI surfaces: static accent edge instead of a spinning border */
+.ai-glow { box-shadow: 0 0 0 1px oklch(0.86 0.15 195 / 0.35), inset 3px 0 0 var(--cyan) !important; }
+.scan { display: none; }
 
+/* loading text: the only looping effect, shown only while waiting */
 @keyframes shimmer { to { background-position: -200% 0; } }
 .text-shimmer {
   background: linear-gradient(90deg, var(--muted-foreground) 30%, var(--cyan) 50%, var(--muted-foreground) 70%);
@@ -244,42 +196,14 @@
   animation: shimmer 1.8s linear infinite;
 }
 
-/* ---------- buttons: light sweep + glow ---------- */
-.dark [data-slot="button"] { position: relative; overflow: hidden; }
-.dark [data-slot="button"][data-variant="default"] { box-shadow: 0 0 20px -6px var(--cyan); }
+/* customer hero: flat, no animated layers */
+.hero-gradient { background: linear-gradient(165deg, oklch(0.17 0.03 255), oklch(0.21 0.045 235)); border-bottom: 1px solid oklch(0.86 0.15 195 / 0.15); }
 
-/* ---------- customer hero (phone pages) ---------- */
-.hero-gradient {
-  position: relative; overflow: hidden;
-  background:
-    radial-gradient(30rem 16rem at 85% 110%, oklch(0.72 0.2 40 / 0.45), transparent 65%),
-    radial-gradient(26rem 14rem at 0% -20%, oklch(0.86 0.15 195 / 0.35), transparent 70%),
-    linear-gradient(165deg, oklch(0.16 0.03 255), oklch(0.2 0.05 240));
-}
-.hero-gradient::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.85;
-  background-image:
-    linear-gradient(90deg, transparent 0 40%, oklch(0.86 0.15 195 / 0.7) 50%, transparent 60%),
-    linear-gradient(90deg, transparent 0 45%, oklch(0.72 0.2 40 / 0.6) 50%, transparent 55%),
-    linear-gradient(90deg, transparent 0 42%, oklch(0.95 0.02 220 / 0.4) 50%, transparent 58%);
-  background-size: 18rem 1.5px, 12rem 1px, 24rem 1px; background-repeat: no-repeat;
-  background-position: 130% 28%, 140% 62%, 135% 85%;
-}
-@keyframes hero-streaks {
-  0% { background-position: 130% 28%, 140% 62%, 135% 85%; }
-  100% { background-position: -70% 28%, -90% 62%, -80% 85%; }
-}
-
-/* ---------- readouts ---------- */
+/* readouts */
 .display-num { font-family: var(--font-heading); font-weight: 700; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; }
-.dark .display-num { text-shadow: 0 0 18px oklch(0.86 0.15 195 / 0.35); }
 .hud-label { font-family: var(--font-heading); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.68rem; color: var(--muted-foreground); }
 @keyframes wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(14deg); } 20%, 40% { transform: rotate(-8deg); } }
-@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-.live-dot { animation: blink 1.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-rise, .stagger > *, .ai-glow::before, .text-shimmer, .scan, .hud-canvas::after, .road-grid, .hero-gradient::after, .live-dot { animation: none !important; }
-  .lift, .lift:hover { transition: none; transform: none; }
-  .dark [data-slot="button"]::after { display: none; }
+  .animate-rise, .stagger > *, .text-shimmer { animation: none !important; }
 }

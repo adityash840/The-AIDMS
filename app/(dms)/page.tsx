@@ -39,7 +39,7 @@ async function Dashboard() {
     <div className="space-y-6">
       <div className="animate-rise flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="hud-label flex items-center gap-2"><span className="live-dot inline-block size-1.5 rounded-full bg-cyan shadow-[0_0_8px_var(--cyan)]" /> Live · {today} · {d.dealer}</p>
+          <p className="hud-label flex items-center gap-2"><span className="inline-block size-1.5 rounded-full bg-cyan" /> Live · {today} · {d.dealer}</p>
           <h1 className="mt-1 text-4xl md:text-5xl">{greet} <span className="inline-block origin-[70%_70%] animate-[wave_2.2s_ease-in-out_1]">👋</span></h1>
         </div>
         {d.festival && (

@@ -34,7 +34,7 @@ export function Gauge({
   const len = (Math.PI * 2 * r * SWEEP) / 360;
   const needleDeg = START + SWEEP * f;
   // spring-loaded needle: animate the angle, derive the tip position
-  const angle = useSpring(reduce ? needleDeg : START, { stiffness: 55, damping: 8, mass: 0.9 });
+  const angle = useSpring(reduce ? needleDeg : START, { stiffness: 120, damping: 20 });
   useEffect(() => { angle.set(needleDeg); }, [angle, needleDeg]);
   const tipX = useTransform(angle, (a) => 50 + 33 * Math.cos((a * Math.PI) / 180));
   const tipY = useTransform(angle, (a) => 54 + 33 * Math.sin((a * Math.PI) / 180));
@@ -43,25 +43,22 @@ export function Gauge({
     <div className={cn("flex flex-col items-center", className)} style={{ width: size }}>
       <div className="relative" style={{ width: size, height: size * 0.8 }}>
         <svg viewBox="0 0 100 86" className="size-full overflow-visible">
-          <defs>
-            <filter id="gauge-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-          </defs>
           {/* ticks */}
-          {Array.from({ length: 13 }).map((_, i) => {
-            const d = START + (SWEEP * i) / 12;
-            const [x1, y1] = pt(d, 46); const [x2, y2] = pt(d, i % 3 === 0 ? 41 : 43.5);
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={i % 3 === 0 ? 1.4 : 0.8} className="text-muted-foreground/60" />;
+          {Array.from({ length: 7 }).map((_, i) => {
+            const d = START + (SWEEP * i) / 6;
+            const [x1, y1] = pt(d, 46); const [x2, y2] = pt(d, i % 3 === 0 ? 41.5 : 43.5);
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth={i % 3 === 0 ? 1.2 : 0.8} className="text-muted-foreground/60" />;
           })}
           <path d={arc(START, START + SWEEP)} fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" className="text-muted" />
           <motion.path
-            d={arc(START, START + SWEEP)} fill="none" stroke={c} strokeWidth="5" strokeLinecap="round" filter="url(#gauge-glow)"
+            d={arc(START, START + SWEEP)} fill="none" stroke={c} strokeWidth="5" strokeLinecap="round"
             strokeDasharray={len}
             initial={{ strokeDashoffset: reduce ? len * (1 - f) : len }}
             animate={{ strokeDashoffset: len * (1 - f), stroke: c }}
-            transition={{ duration: reduce ? 0 : 1.4, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: reduce ? 0 : 0.8, ease: "easeOut" }}
           />
           {/* needle */}
-          <motion.line x1={50} y1={54} x2={tipX} y2={tipY} stroke={c} strokeWidth={2.2} strokeLinecap="round" filter="url(#gauge-glow)" />
+          <motion.line x1={50} y1={54} x2={tipX} y2={tipY} stroke={c} strokeWidth={2.2} strokeLinecap="round" />
           <circle cx="50" cy="54" r="4.5" fill="var(--background)" stroke={c} strokeWidth="1.5" />
         </svg>
       </div>
