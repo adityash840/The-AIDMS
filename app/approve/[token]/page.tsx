@@ -1,12 +1,50 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Wrench } from "lucide-react";
+import { ApprovalApp } from "@/components/approve/approval-app";
+import { Skeleton } from "@/components/ui/skeleton";
+import { approvalView } from "@/lib/service/customer-view";
+
 export const metadata = { title: "Your service update" };
 
-// Customer-facing approval page (mobile-first). Built during the hackathon.
-export default function ApprovePage() {
+/** Customer-facing approval page (mobile-first, in the customer's language). */
+export default function ApprovePage({ params, searchParams }: PageProps<"/approve/[token]">) {
   return (
-    <main className="mx-auto min-h-dvh max-w-md bg-muted/30 p-4">
-      <div className="rounded-2xl border bg-background p-6 text-center">
-        <p className="text-sm font-medium">Rideline Motors · Service update</p>
-        <p className="mt-2 text-sm text-muted-foreground">3D bike, ranked repairs, transparent quote and dispute flow go here.</p>
+    <Suspense fallback={<ApproveSkeleton />}>
+      <Approve params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Approve({ params, searchParams }: Pick<PageProps<"/approve/[token]">, "params" | "searchParams">) {
+  const { token } = await params;
+  const sp = await searchParams;
+  await connection();
+  const view = approvalView(token, typeof sp.lang === "string" ? sp.lang : undefined);
+  if (!view) notFound();
+  if (!view.quote) {
+    return (
+      <main lang={view.lang} className="grid min-h-dvh place-items-center bg-muted/40 p-6">
+        <div className="max-w-sm rounded-2xl bg-background p-6 text-center shadow-sm">
+          <Wrench className="mx-auto size-8 text-primary" />
+          <p className="mt-3 font-semibold">{view.visit.brand} {view.visit.model}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{view.strings["approve.preparing"]}</p>
+        </div>
+      </main>
+    );
+  }
+  return <ApprovalApp view={view} />;
+}
+
+function ApproveSkeleton() {
+  return (
+    <main className="min-h-dvh bg-muted/40">
+      <div className="h-40 bg-primary/80" />
+      <div className="mx-auto -mt-10 max-w-md space-y-4 px-4">
+        <Skeleton className="h-72 rounded-2xl" />
+        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-2xl" />
       </div>
     </main>
   );

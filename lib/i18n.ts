@@ -12,6 +12,8 @@
  *
  * NOTE: Hindi/Marathi strings should be reviewed by a native speaker before the demo.
  */
+import { approveEn, approveHi, approveMr } from "./i18n-approve";
+
 export const LANGS = {
   en: { name: "English", native: "English", speech: "en-IN" },
   hi: { name: "Hindi", native: "हिन्दी", speech: "hi-IN" },
@@ -177,12 +179,12 @@ const mr: Dict = {
   "owner.HSRP_VENDOR": "HSRP विक्रेता",
 };
 
-const DICT: Partial<Record<Lang, Dict>> = { en, hi, mr };
+const DICT: Partial<Record<Lang, Dict>> = { en: { ...en, ...approveEn }, hi: { ...hi, ...approveHi }, mr: { ...mr, ...approveMr } };
 
 /** Translate a key; falls back to English, then to the key itself. */
 export function t(lang: Lang, key: string, vars?: Record<string, string | number>) {
-  let s = DICT[lang]?.[key] ?? en[key] ?? key;
-  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
+  let s = DICT[lang]?.[key] ?? DICT.en?.[key] ?? key;
+  if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
 }
 

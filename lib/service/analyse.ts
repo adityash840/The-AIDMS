@@ -25,7 +25,7 @@ Rules:
 Never invent part numbers, labour codes, accessory ids or prices.`;
 
 function schemaFor(langs: Lang[]) {
-  const tr = z.object({ title: z.string(), explanation: z.string(), risk: z.string() });
+  const tr = z.object({ title: z.string(), explanation: z.string(), risk: z.string(), delay: z.string().describe("translation of cost_if_delayed") });
   const translations = z.object(Object.fromEntries(langs.map((l) => [l, tr])) as Record<string, typeof tr>);
   const reasonTr = z.object(Object.fromEntries(langs.map((l) => [l, z.string()])) as Record<string, z.ZodString>);
   return z.object({

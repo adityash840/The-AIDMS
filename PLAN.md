@@ -30,15 +30,16 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 **Cut order if behind:** what-if slider → visit Q&A chat → 3D fly-to/X-ray → advisor trust score → matchmaking messages → AI accessory picks.
 
 ## Demo story: Rahul's 6-year-old Pulsar (`visit_rahul`, token `rahul-demo`)
-1. Mechanic taps the 3D Pulsar and speaks: chain slack, worn sprocket, front pads low, fork seal leak, rear tyre cracked.
-2. Fairness check flags excess labour; the advisor fixes it and sends.
-3. Rahul's phone: 3D bike with red hotspots, health 54, Hindi toggle, transparent lines.
-4. He disputes "Engine flush ₹450"; the AI rules it valid (no evidence) → v2 with diff. *(An air filter was replaced 50 days ago, so the fairness check flags it as recently done if quoted.)*
-5. Approve → hotspots turn green → job card.
+1. **Service bay → Rahul's Pulsar** (`/service/visit_rahul`). Flag: front brake *Critical*, chain, forks, rear tyre, clutch cable, engine *Attn*. Speak or type: *"Front pad khatam, chain sprocket kit change, fork seal leak, rear tyre crack, clutch cable frayed. Engine oil kaala hai, engine flush bhi kar do."* → **Analyse with AI** (~45 s).
+   - Claude **refuses the engine flush**: history shows an oil change 50 days ago, so it's a ₹0 advisory. *The AI protects the customer, not just the dealer.*
+2. **Fairness check** flags the clutch cable at ₹320 vs OEM list ₹260 (+23%) → **Use list price** → **Send to customer** (WhatsApp pre-written in Marathi).
+3. **Rahul's phone** (`/approve/rahul-demo`, opens in मराठी): bike diagram with pulsing hotspots, health 40 → after repairs, every line with list price ✓ and standard time ✓, "cost of waiting", Claude-picked accessories (gloves for December).
+4. He taps **Question this charge** on the rear tyre ("replaced last year"). `/disputes`: Claude says **charge is fair**, with evidence (fitted at 33,000 km, now 48,500; list price; std time) and a polite Marathi reply → **Resolve & reply**. *(For a dispute that changes the quote, pick "Remove item" or "Price → OEM list" → v2 with an itemised diff on the customer's page.)*
+5. Rahul unticks a safety item → must acknowledge the risk → **Approve** → hotspots turn green → job card `JC-…` with ETA.
 6. EV bridge: 1,200 km/month → ~₹2,500/month saved → lead.
 7. Red Ola S1 X, 68 days in stock → *Find buyers* → Rahul + 4 lost "wanted red EV" leads.
 8. Voice CRM: "Rahul test-riding the red Ola on Sunday."
-9. OEM: Priya's in-warranty Apache fork seal (`visit_priya`) → 3C claim.
+9. OEM: Priya's in-warranty Apache fork seal (`visit_priya`): Claude + code mark it WARRANTY, so she pays ₹0 on ₹1,451 → 3C claim.
 
 ## Timeline
 | Time | Build |
