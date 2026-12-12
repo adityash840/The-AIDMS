@@ -21,7 +21,6 @@ const PROGRESS = [
   "Reading the mechanic's notes…",
   "Matching problems to the parts catalogue…",
   "Ranking by safety and urgency…",
-  "Writing explanations in the customer's language…",
   "Building the transparent quote…",
 ];
 
@@ -37,7 +36,7 @@ export function InspectionForm({ visitId, items, complaint }: { visitId: string;
   useEffect(() => {
     if (!pending) return;
     setPhase(0);
-    const t = setInterval(() => setPhase((p) => Math.min(p + 1, PROGRESS.length - 1)), 7000);
+    const t = setInterval(() => setPhase((p) => Math.min(p + 1, PROGRESS.length - 1)), 5000);
     return () => clearInterval(t);
   }, [pending]);
 

@@ -1,14 +1,17 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { get, run } from "@/lib/db";
 import { createUpgradeLead, upgradeFor, upgradePitch } from "@/lib/sales/ev-bridge";
-import { analyseInspection, type ChecklistEntry } from "@/lib/service/analyse";
+import { analyseInspection, enrichInspection, type ChecklistEntry } from "@/lib/service/analyse";
 import { currentQuote, fixLine } from "@/lib/service/quote";
 
 export async function analyseAction(visitId: string, checklist: ChecklistEntry[], notes: string) {
   try {
     const r = await analyseInspection(visitId, checklist, notes);
+    // translations + accessory picks run after the response, off the advisor's wait
+    after(() => enrichInspection(visitId).catch(() => {}));
     refresh();
     return { ok: true as const, ...r };
   } catch (e) {
@@ -25,6 +28,8 @@ export async function fixLineAction(lineId: string) {
 export async function sendQuoteAction(visitId: string) {
   const q = currentQuote(visitId);
   if (!q) throw new Error("No quote to send");
+  // usually already finished in the background; if not, wait so the customer gets their language
+  await enrichInspection(visitId).catch(() => {});
   run("UPDATE quotes SET status = 'SENT', valid_until = ? WHERE id = ?", new Date(Date.now() + 48 * 36e5).toISOString(), q.id);
   run("UPDATE service_visits SET status = 'AWAITING_APPROVAL' WHERE id = ?", visitId);
   refresh();

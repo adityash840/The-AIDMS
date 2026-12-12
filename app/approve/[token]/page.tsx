@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { Wrench } from "lucide-react";
 import { ApprovalApp } from "@/components/approve/approval-app";
 import { Skeleton } from "@/components/ui/skeleton";
+import { get } from "@/lib/db";
+import { isLang } from "@/lib/i18n";
+import { enrichInspection, needsTranslation } from "@/lib/service/analyse";
 import { approvalView } from "@/lib/service/customer-view";
 
 export const metadata = { title: "Your service update" };
@@ -23,6 +26,12 @@ async function Approve({ params, searchParams }: Pick<PageProps<"/approve/[token
   await connection();
   const view = approvalView(token, typeof sp.lang === "string" ? sp.lang : undefined);
   if (!view) notFound();
+  // a language the analysis didn't translate into: translate it now for the next load (English meanwhile)
+  const vid = get<{ id: string }>("SELECT id FROM service_visits WHERE approval_token = ?", token)?.id;
+  if (vid && view.quote && isLang(view.lang) && needsTranslation(vid, view.lang)) {
+    const lang = view.lang;
+    after(() => enrichInspection(vid, [lang]).catch(() => {}));
+  }
   if (!view.quote) {
     return (
       <main lang={view.lang} className="grid min-h-dvh place-items-center bg-muted/40 p-6">

@@ -13,10 +13,13 @@ import { get, nowIso, run } from "@/lib/db";
  *   get typed objects, never free text to regex.
  * - Results are cached in the `ai_cache` table by a hash of the request, so a demo
  *   re-run is instant and still works if the network drops.
- * - Refusals: server-side fallback (`fallbacks: "default"`) re-runs a declined
- *   request on a suitable model inside the same call.
+ * - Model: Claude Haiku 5.5 (fast, low-cost). Override with LLM_MODEL in .env.local
+ *   (e.g. claude-opus-5-5) without code changes.
+ * - Refusals: always checked via stop_reason. Models that support it (Opus/Sonnet/Fable)
+ *   also get the server-side fallback; Haiku 5.5 has none, so it is not sent there.
  */
-export const MODEL = process.env.LLM_MODEL || "claude-opus-5-5";
+export const MODEL = process.env.LLM_MODEL || "claude-haiku-5-5";
+const SERVER_FALLBACK = /^claude-(opus-5|sonnet-5-5|fable-5)/.test(MODEL);
 
 let _client: Anthropic | undefined;
 export const claude = () => (_client ??= new Anthropic());
@@ -44,15 +47,16 @@ export async function structured<S extends z.ZodType>(opts: {
     if (hit) return JSON.parse(hit.value) as z.infer<S>;
   }
 
-  const response = await claude().beta.messages.parse({
+  const request = {
     model: MODEL,
     max_tokens: opts.maxTokens ?? 16000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    system: [{ type: "text", text: opts.system, cache_control: { type: "ephemeral" } }],
-    messages: [{ role: "user", content: opts.prompt }],
+    system: [{ type: "text" as const, text: opts.system, cache_control: { type: "ephemeral" as const } }],
+    messages: [{ role: "user" as const, content: opts.prompt }],
     output_config: { effort: opts.effort ?? "medium", format: zodOutputFormat(opts.schema) },
-  });
+  };
+  const response = SERVER_FALLBACK
+    ? await claude().beta.messages.parse({ ...request, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" })
+    : await claude().beta.messages.parse(request);
 
   if (response.stop_reason === "refusal") {
     throw new LlmError(`Claude declined this request${response.stop_details?.category ? ` (${response.stop_details.category})` : ""}`);
@@ -62,10 +66,14 @@ export async function structured<S extends z.ZodType>(opts: {
   if (out == null) throw new LlmError("Response did not match the expected schema");
 
   run("INSERT OR REPLACE INTO ai_cache (key, value, created_at) VALUES (?, ?, ?)", key, JSON.stringify(out), nowIso());
+  usageLog.push({ model: response.model, input: response.usage.input_tokens, cacheRead: response.usage.cache_read_input_tokens ?? 0, output: response.usage.output_tokens });
   return out as z.infer<S>;
 }
 
 export class LlmError extends Error {}
+
+/** Token usage of uncached calls in this process (used by timing scripts). */
+export const usageLog: { model: string; input: number; cacheRead: number; output: number }[] = [];
 
 /** True when an API key is configured (UI can show "AI offline" instead of failing). */
 export const llmConfigured = () => Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
