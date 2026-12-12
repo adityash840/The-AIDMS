@@ -56,11 +56,12 @@ export function computeCoordinatorSignals(now = Date.now()): Signal[] {
   const signals: Signal[] = [];
   const evRates = { petrolPrice: settingNum("petrol_price", 105), electricityTariff: settingNum("electricity_tariff", 8), evKwhPerKm: settingNum("ev_kwh_per_km", 0.03) };
 
-  // 1) Customer waiting in the lounge + EV-switch candidate → send a salesperson now
+  // 1) Customer at the dealership today (bike anywhere from arrival to ready-for-pickup)
+  //    + EV-switch candidate → send a salesperson now
   const lounge = all<{ visit_id: string; status: string; customer_id: string; name: string; language: string; model: string; brand: string; year: number; km: number; monthly_km: number | null; kmpl: number | null; fuel_type: string }>(
     `SELECT v.id AS visit_id, v.status, c.id AS customer_id, c.name, c.language, o.model, o.brand, o.year, o.km, o.monthly_km, o.kmpl, o.fuel_type
      FROM service_visits v JOIN owned_vehicles o ON o.id = v.owned_vehicle_id JOIN customers c ON c.id = o.customer_id
-     WHERE date(v.created_at) = date('now') AND v.status IN ('ARRIVED','INSPECTING','AWAITING_APPROVAL','IN_PROGRESS')`
+     WHERE date(v.created_at) = date('now') AND v.status IN ('ARRIVED','INSPECTING','AWAITING_APPROVAL','APPROVED','IN_PROGRESS','READY')`
   );
   for (const v of lounge) {
     if (!isEvCandidate(v)) continue;

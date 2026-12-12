@@ -10,7 +10,8 @@
     "db:seed": "tsx scripts/seed.ts",
     "models:download": "tsx scripts/download-models.ts",
     "agents:dry": "tsx scripts/agents-dry-run.ts",
-    "llm:smoke": "tsx --env-file=.env.local scripts/llm-smoke.ts"
+    "llm:smoke": "tsx --env-file=.env.local scripts/llm-smoke.ts",
+    "rehearse": "node scripts/rehearsal.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
@@ -44,6 +45,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.1",
     "fflate": "^0.8.4",
+    "playwright-core": "^1.66.0",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5"

@@ -6,6 +6,8 @@ import type { Interest } from "@/lib/sales/leads";
 
 export const metadata = { title: "Leads" };
 
+const TYPE_LABEL: Record<string, string> = { EV_SCOOTER: "EV scooter", SCOOTER: "Scooter", MOTORCYCLE: "Motorcycle" };
+
 export default function LeadsPage() {
   return (
     <PageShell title="Leads" description="Every enquiry from walk-in to delivery. Leads also arrive from voice notes, the service bay (EV upgrades) and Find buyers.">
@@ -27,7 +29,7 @@ async function Leads() {
     const it = parseJson<Interest>(r.interest, {});
     return {
       id: r.id, name: r.name, language: r.language, stage: r.stage, source: r.source, temperature: r.temperature, score: r.score, budget: r.budget,
-      model: r.stock_model ?? it.model ?? null, color: r.stock_color ?? it.colors?.[0] ?? null, assigned: r.assigned, assignedId: r.assigned_to,
+      model: r.stock_model ?? it.model ?? TYPE_LABEL[it.vehicleType ?? ""] ?? null, color: r.stock_color ?? it.colors?.[0] ?? null, assigned: r.assigned, assignedId: r.assigned_to,
       daysIdle: Math.floor((Date.now() - new Date(r.updated_at).getTime()) / 864e5), lostReason: r.lost_reason,
       nextRide: r.next_ride ? new Date(r.next_ride).toLocaleDateString("en-IN", { weekday: "short", day: "numeric" }) : null,
     };

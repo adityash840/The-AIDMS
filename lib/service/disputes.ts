@@ -32,9 +32,8 @@ export function createDispute(token: string, findingId: string, reason: DisputeR
 }
 
 const Triage = z.object({
-  verdict: z.enum(["VALID", "PARTIAL", "NOT_VALID"]),
-  evidence: z.array(z.string()).describe("short bullet facts from the data that support the verdict"),
-  suggested_action: z.enum(RESOLUTIONS),
+  evidence: z.array(z.string()).describe("short bullet facts from the data that support the decision"),
+  suggested_action: z.enum(RESOLUTIONS).describe("EXPLAIN = the charge is fair and stays; GOODWILL_DISCOUNT = borderline; REMOVE_ITEM / PRICE_TO_LIST / LABOUR_TO_STD = the customer is right"),
   manager_note: z.string().describe("1-2 sentences for the service manager"),
   reply_en: z.string().describe("polite, specific reply to the customer in English, 2-3 sentences"),
   reply_local: z.string().describe("the same reply in the customer's language"),
@@ -82,9 +81,12 @@ export async function triageDispute(disputeId: string) {
   run("UPDATE disputes SET status = 'UNDER_REVIEW' WHERE id = ? AND status = 'OPEN'", disputeId);
   try {
     const r = await structured({ system: SYSTEM, prompt: JSON.stringify(evidence, null, 1), schema: Triage, effort: "low", maxTokens: 4000 });
+    // The verdict is derived from the action so the label can never contradict the recommendation.
+    // VALID = customer is right · PARTIAL = borderline · NOT_VALID = charge is fair.
+    const verdict = r.suggested_action === "EXPLAIN" ? "NOT_VALID" : r.suggested_action === "GOODWILL_DISCOUNT" ? "PARTIAL" : "VALID";
     run(
       "UPDATE disputes SET ai_verdict = ?, ai_evidence = ?, suggested_action = ?, draft_reply = ? WHERE id = ?",
-      r.verdict, JSON.stringify({ evidence: r.evidence, manager_note: r.manager_note, reply_en: r.reply_en }), r.suggested_action,
+      verdict, JSON.stringify({ evidence: r.evidence, manager_note: r.manager_note, reply_en: r.reply_en }), r.suggested_action,
       ctx.language === "en" ? r.reply_en : r.reply_local, disputeId
     );
   } catch (e) {
