@@ -69,11 +69,11 @@ export function InventoryGrid({ rows }: { rows: InvRow[] }) {
         </button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {shown.map((r) => {
           const b = BAND[r.band];
           return (
-            <Link key={r.id} href={`/inventory/${r.id}`} className="group rounded-xl border bg-card p-4 transition hover:border-primary/50 hover:shadow-sm">
+            <Link key={r.id} href={`/inventory/${r.id}`} className="lift group rounded-xl border bg-card p-4 hover:border-primary/40">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-xs text-muted-foreground">{r.brand}</p>
@@ -84,7 +84,7 @@ export function InventoryGrid({ rows }: { rows: InvRow[] }) {
                 </div>
                 <span className={cn("rounded px-1.5 py-0.5 text-[11px] font-semibold", b.cls)}>{b.label}</span>
               </div>
-              <p className="mt-3 text-lg font-semibold tabular-nums">{inr(r.price)}</p>
+              <p className="display-num mt-3 text-xl">{inr(r.price)}</p>
               <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
                 <div className={cn("h-full", b.bar)} style={{ width: `${Math.min(100, (r.days / 120) * 100)}%` }} />
               </div>

@@ -43,7 +43,7 @@ export function FindBuyers({ stockId, bike, maxOffer }: { stockId: string; bike:
       {result && (
         <>
           <p className="rounded-lg bg-primary/5 p-3 text-sm"><Sparkles className="mr-1.5 inline size-4 text-primary" />{result.summary}</p>
-          <ol className="space-y-3">
+          <ol className="stagger space-y-3">
             {result.matches.map((m, i) => (
               <li key={m.key} className="rounded-xl border p-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">

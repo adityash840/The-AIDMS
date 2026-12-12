@@ -30,7 +30,7 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 **Cut order if behind:** what-if slider → visit Q&A chat → 3D fly-to/X-ray → advisor trust score → matchmaking messages → AI accessory picks.
 
 ## Demo story: Rahul's 6-year-old Pulsar (`visit_rahul`, token `rahul-demo`)
-1. **Service bay → Rahul's Pulsar** (`/service/visit_rahul`). Flag: front brake *Critical*, chain, forks, rear tyre, clutch cable, engine *Attn*. Speak or type: *"Front pad khatam, chain sprocket kit change, fork seal leak, rear tyre crack, clutch cable frayed. Engine oil kaala hai, engine flush bhi kar do."* → **Analyse with AI** (~45 s).
+1. **Service bay → Rahul's Pulsar** (`/service/visit_rahul`). Flag: front brake *Critical*, chain, forks, rear tyre, clutch cable, engine *Attn*. Speak or type: *"Front pad khatam, chain sprocket kit change, fork seal leak, rear tyre crack, clutch cable frayed. Engine oil kaala hai, engine flush bhi kar do."* → **Analyse with AI** (core findings first; translations + accessory picks finish in the background before you press Send).
    - Claude **refuses the engine flush**: history shows an oil change 50 days ago, so it's a ₹0 advisory. *The AI protects the customer, not just the dealer.*
 2. **Fairness check** flags the clutch cable at ₹320 vs OEM list ₹260 (+23%) → **Use list price** → **Send to customer** (WhatsApp pre-written in Marathi).
 3. **Rahul's phone** (`/approve/rahul-demo`, opens in मराठी): bike diagram with pulsing hotspots, health 40 → after repairs, every line with list price ✓ and standard time ✓, "cost of waiting", Claude-picked accessories (gloves for December).
@@ -70,6 +70,6 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 - **DB:** built-in `node:sqlite` (no Prisma or native build). `lib/db.ts` → `all/get/run/insert/tx/parseJson/settingNum`. Schema: `db/schema.sql`. Reset: `npm run db:seed`.
 - **UI:** shadcn `base-nova` style = **Base UI**, not Radix. Use the `render={<Link href=… />}` prop instead of `asChild`.
 - **3D:** `three` + `@react-three/fiber` v9 + `drei` v10 (React 19). Hotspots: `model3d.hotspots` JSON, placed with the click-to-place tool on `/models`.
-- **AI:** Claude via the official `@anthropic-ai/sdk`, model `claude-opus-5-5`, wrapped in `lib/llm.ts` → `structured({ system, prompt, schema, effort })` returns Zod-typed output, cached in `ai_cache`, with the server-side refusal fallback. Key lives in `.env.local` (`ANTHROPIC_API_KEY`, git-ignored). `npm run llm:smoke` checks the key.
+- **AI:** Claude via the official `@anthropic-ai/sdk`, model `claude-haiku-5-5` (fast + low cost; set `LLM_MODEL=claude-opus-5-5` in `.env.local` to switch back), wrapped in `lib/llm.ts` → `structured({ system, prompt, schema, effort })` returns Zod-typed output, cached in `ai_cache`, with the server-side refusal fallback on models that support it (not Haiku). Key lives in `.env.local` (`ANTHROPIC_API_KEY`, git-ignored). `npm run llm:smoke` checks the key.
 - **Scripts:** `db:seed`, `models:download` (needs `SKETCHFAB_API_TOKEN`), `agents:dry`, `llm:smoke`.
 - **Credits:** every 3D model is CC-BY; show `model3d.credit` on a credits page/footer. Footer disclaimer: *"Demo project, not affiliated with any OEM."*

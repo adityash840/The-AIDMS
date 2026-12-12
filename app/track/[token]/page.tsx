@@ -62,7 +62,7 @@ async function Tracker({ params, searchParams }: Pick<PageProps<"/track/[token]"
   return (
     <main lang={lang} className="min-h-dvh bg-muted/40 pb-10">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-primary to-indigo-800 px-4 pb-20 pt-5 text-primary-foreground">
+      <div className="hero-gradient px-4 pb-20 pt-5 text-primary-foreground">
         <div className="mx-auto flex max-w-md items-center justify-between">
           <span className="text-sm font-medium opacity-90">{dealer}</span>
           <nav aria-label={t(lang, "common.language")} className="flex gap-1 rounded-full bg-white/15 p-1">
@@ -80,11 +80,11 @@ async function Tracker({ params, searchParams }: Pick<PageProps<"/track/[token]"
         </div>
         <div className="mx-auto mt-6 max-w-md">
           <p className="text-sm opacity-80">{t(lang, "track.title")} · {firstName}</p>
-          <h1 className="mt-1 text-2xl font-semibold leading-tight">{t(lang, `track.headline.${phase}`)}</h1>
+          <h1 className="mt-1 text-3xl leading-tight">{t(lang, `track.headline.${phase}`)}</h1>
         </div>
       </div>
 
-      <div className="mx-auto -mt-14 max-w-md space-y-4 px-4">
+      <div className="stagger mx-auto -mt-14 max-w-md space-y-4 px-4">
         {/* Bike + progress */}
         <section className="rounded-2xl bg-background p-5 shadow-sm ring-1 ring-foreground/5">
           <div className="flex items-center gap-4">

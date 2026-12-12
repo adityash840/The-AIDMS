@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { approveQuoteAction, createDisputeAction, escalateDisputeAction, evInterestAction } from "@/app/approve/[token]/actions";
 import dynamic from "next/dynamic";
 import { BikeDiagram } from "@/components/approve/bike-diagram";
+import { ScoreRing } from "@/components/motion/score-ring";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { ApprovalView, CustomerFinding, CustomerLine } from "@/lib/service/customer-view";
 import { SEVERITY_UI } from "@/lib/service/ui";
@@ -76,7 +77,7 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
   return (
     <main lang={view.lang} className="min-h-dvh bg-muted/40 pb-44">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-primary to-indigo-800 px-4 pb-16 pt-5 text-primary-foreground">
+      <div className="hero-gradient px-4 pb-16 pt-5 text-primary-foreground">
         <div className="mx-auto flex max-w-md items-center justify-between">
           <span className="text-sm font-medium opacity-90">{view.dealer}</span>
           <nav aria-label={s("common.language")} className="flex gap-1 rounded-full bg-white/15 p-1">
@@ -87,12 +88,12 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
         </div>
         <div className="mx-auto mt-5 max-w-md">
           <p className="text-sm opacity-80">{s("approve.title")} · {view.visit.customer.split(" ")[0]}</p>
-          <h1 className="mt-1 text-2xl font-semibold">{view.visit.brand} {view.visit.model}</h1>
+          <h1 className="mt-1 text-3xl">{view.visit.brand} {view.visit.model}</h1>
           <p className="font-mono text-xs opacity-80">{view.visit.reg_no}</p>
         </div>
       </div>
 
-      <div className="mx-auto -mt-10 max-w-md space-y-4 px-4">
+      <div className="stagger mx-auto -mt-10 max-w-md space-y-4 px-4">
         {/* Job card (after approval) */}
         {view.job && (
           <section className="rounded-2xl bg-emerald-600 p-5 text-white shadow-sm">
@@ -123,9 +124,10 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
           )}
           <p className="mt-1 text-center text-xs text-muted-foreground">{s("approve.tapHint")}</p>
           {view.visit.model3d && <p className="text-center text-[10px] text-muted-foreground/70"><a href={view.visit.model3d.url} target="_blank" rel="noreferrer">3D: {view.visit.model3d.credit}</a></p>}
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Score label={s("approve.healthNow")} value={now} />
-            <Score label={s("approve.healthAfter")} value={after} highlight />
+          <div className="mt-3 flex items-center justify-center gap-8">
+            <ScoreRing label={s("approve.healthNow")} value={now} size={88} />
+            <span className="text-2xl text-muted-foreground" aria-hidden>→</span>
+            <ScoreRing label={s("approve.healthAfter")} value={after} size={88} />
           </div>
         </section>
 
@@ -152,7 +154,7 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
 
         {/* Findings */}
         {groups.map((g) => (
-          <section key={g.key} className="space-y-2">
+          <section key={g.key} className="stagger space-y-2">
             <h2 className="px-1 text-sm font-semibold text-muted-foreground">{g.label}</h2>
             {g.items.map((f) => {
               const on = selected.has(f.id);
@@ -319,16 +321,6 @@ function EvCard({ view, s }: { view: ApprovalView; s: (k: string, v?: Record<str
         )}
       </div>
     </section>
-  );
-}
-
-function Score({ label, value, highlight }: { label: string; value: number; highlight?: boolean }) {
-  const color = value < 50 ? "text-red-600" : value < 75 ? "text-amber-600" : "text-emerald-600";
-  return (
-    <div className={cn("rounded-xl p-3 text-center", highlight ? "bg-emerald-500/10" : "bg-muted/60")}>
-      <p className="text-[11px] text-muted-foreground">{label}</p>
-      <p className={cn("text-2xl font-semibold tabular-nums transition-all", color)}>{value}<span className="text-sm text-muted-foreground">/100</span></p>
-    </div>
   );
 }
 

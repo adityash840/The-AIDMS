@@ -37,12 +37,12 @@ export function BikeViewer({ model, hotspots, onSelect, className, autoRotate = 
   if (!model || !webgl) return fallback;
   return (
     <Boundary fallback={fallback}>
-      <div className={cn("relative mx-auto aspect-[4/3] w-full max-w-md touch-none select-none", className)}>
+      <div className={cn("relative mx-auto aspect-[16/11] w-full max-w-md touch-none select-none", className)}>
         {/* 2D diagram shows while the model streams in, then fades out */}
         <div className={cn("pointer-events-none absolute inset-0 grid place-items-center transition-opacity duration-500", ready ? "opacity-0" : "opacity-100")} aria-hidden={ready}>
           <div className="w-full">{fallback}</div>
         </div>
-        <Canvas dpr={[1, 2]} camera={{ position: [0.4, 0.9, 3.1], fov: 35 }} gl={{ antialias: true, alpha: true }} className={cn("transition-opacity duration-500", ready ? "opacity-100" : "opacity-0")}>
+        <Canvas dpr={[1, 2]} camera={{ position: [0.4, 0.72, 2.9], fov: 34 }} gl={{ antialias: true, alpha: true }} className={cn("transition-opacity duration-500", ready ? "opacity-100" : "opacity-0")}>
           <Suspense fallback={null}>
             <Scene model={model} hotspots={hotspots} onSelect={onSelect} onReady={() => setReady(true)} />
           </Suspense>
@@ -55,7 +55,7 @@ export function BikeViewer({ model, hotspots, onSelect, className, autoRotate = 
             <Lightformer intensity={1.2} position={[4, 1, 3]} rotation-y={-Math.PI / 2} scale={[4, 2, 1]} />
           </Environment>
           <ContactShadows position={[0, 0.001, 0]} opacity={0.45} scale={4} blur={2.4} far={1.5} />
-          <OrbitControls makeDefault enablePan={false} minDistance={2} maxDistance={4.5} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2.05} target={[0, 0.45, 0]} autoRotate={autoRotate} autoRotateSpeed={0.8} />
+          <OrbitControls makeDefault enablePan={false} minDistance={2} maxDistance={4.5} minPolarAngle={0.35} maxPolarAngle={Math.PI / 2.05} target={[0, 0.56, 0]} autoRotate={autoRotate} autoRotateSpeed={0.8} />
         </Canvas>
       </div>
     </Boundary>

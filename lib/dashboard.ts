@@ -124,7 +124,7 @@ export async function morningBriefing(d: DashboardData) {
     upcoming_festival: d.festival ? `${d.festival.name} in ${d.festival.days} days (+${d.festival.uplift}% demand)` : null,
   };
   return structured({
-    system: `You are the chief of staff for the general manager of a multi-brand two-wheeler dealership in India. Write today's morning briefing from the facts only: what matters most, in priority order, with numbers. Be crisp, no fluff, no invented facts. Link each priority to the most relevant page.`,
+    system: `You are the chief of staff for the general manager of a multi-brand two-wheeler dealership in India. Write today's morning briefing from the facts only: what matters most, in priority order, with numbers. Be crisp, no fluff, no invented facts. Write money with the ₹ symbol and Indian digit grouping (₹2,529, ₹1.3 lakh). Link each priority to the most relevant page.`,
     prompt: JSON.stringify(facts, null, 1),
     schema: Briefing,
     effort: "low",

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import {
   Bike, Bot, Box, ClipboardCheck, Factory, Gauge, MessageSquareWarning, PackageCheck, Settings, ShieldCheck, Smartphone, Users, Wrench,
 } from "lucide-react";
@@ -64,7 +65,7 @@ export function AppSidebar({ dealerName, pathname }: { dealerName: string; pathn
                 <Bike className="size-4" />
               </div>
               <div className="grid flex-1 text-left leading-tight">
-                <span className="truncate font-semibold">AiDMS</span>
+                <span className="truncate font-heading text-base font-semibold tracking-tight">AiDMS</span>
                 <span className="truncate text-xs text-muted-foreground">{dealerName}</span>
               </div>
             </SidebarMenuButton>
@@ -80,7 +81,10 @@ export function AppSidebar({ dealerName, pathname }: { dealerName: string; pathn
               <SidebarMenu>
                 {group.items.map((item) => (
                   <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton isActive={isActive(item.href)} tooltip={item.label} render={<Link href={item.href} />}>
+                    <SidebarMenuButton isActive={isActive(item.href)} tooltip={item.label} render={<Link href={item.href} />} className="relative">
+                      {isActive(item.href) && (
+                        <motion.span layoutId="nav-active" className="absolute inset-y-1.5 -left-2 w-[3px] rounded-full bg-primary" transition={{ type: "spring", stiffness: 500, damping: 38 }} />
+                      )}
                       <item.icon />
                       <span>{item.label}</span>
                     </SidebarMenuButton>

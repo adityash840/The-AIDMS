@@ -45,7 +45,7 @@ export function ProposalCard({ p }: { p: Proposal }) {
     });
 
   return (
-    <div className={cn("relative overflow-hidden rounded-xl border bg-card pl-4 transition", pending && "opacity-60")}>
+    <div className={cn("lift relative overflow-hidden rounded-xl border bg-card pl-4", pending && "opacity-60")}>
       <span className={cn("absolute inset-y-0 left-0 w-1", pr.bar)} aria-hidden />
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 flex-1 space-y-1.5">

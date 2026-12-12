@@ -73,7 +73,7 @@ async function ControlRoom() {
       )}
 
       {/* Agents */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="stagger grid gap-4 lg:grid-cols-2">
         {AGENTS.map((a) => {
           const last = lastRun(a.id);
           const steps = last ? parseJson<{ t: string; kind: "info"; text: string }[]>(all<{ steps: string }>("SELECT steps FROM agent_runs WHERE id = ?", last.id)[0]?.steps, []) : [];
@@ -130,7 +130,7 @@ async function ControlRoom() {
               <TabsTrigger value="STOCK">OEM orders ({proposals.filter((p) => p.agent === "STOCK").length})</TabsTrigger>
             </TabsList>
             {(["all", "COORDINATOR", "STOCK"] as const).map((tab) => (
-              <TabsContent key={tab} value={tab} className="mt-3 space-y-3">
+              <TabsContent key={tab} value={tab} className="stagger mt-3 space-y-3">
                 {proposals.filter((p) => tab === "all" || p.agent === tab).map((p) => <ProposalCard key={p.id} p={p} />)}
               </TabsContent>
             ))}

@@ -13,8 +13,8 @@ export default function DmsLayout({ children }: LayoutProps<"/">) {
       <Suspense fallback={<AppSidebar dealerName={DEALER_NAME} pathname={null} />}>
         <ActiveSidebar dealerName={DEALER_NAME} />
       </Suspense>
-      <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b bg-background/80 px-4 backdrop-blur">
+      <SidebarInset className="app-canvas min-w-0">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-foreground/[0.06] bg-background/70 px-4 backdrop-blur-xl backdrop-saturate-150">
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mx-1 h-4" />
           <span className="hidden min-w-0 truncate text-sm text-muted-foreground md:block">Multi-brand dealer group · Bajaj · TVS · Yamaha · Ola Electric</span>

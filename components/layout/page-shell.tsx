@@ -21,14 +21,14 @@ export function PageShell({
 }) {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div className="animate-rise mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+          <h1 className="text-3xl md:text-4xl">{title}</h1>
+          {description && <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-muted-foreground">{description}</p>}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
       </div>
-      <Suspense fallback={fallback ?? <GridSkeleton />}>{children}</Suspense>
+      <Suspense fallback={fallback ?? <GridSkeleton />}><div className="animate-rise [animation-delay:80ms]">{children}</div></Suspense>
     </div>
   );
 }

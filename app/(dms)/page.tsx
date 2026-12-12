@@ -3,6 +3,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { AlertOctagon, AlertTriangle, ArrowRight, Bike, Bot, CalendarDays, Flame, Info, Inbox, PartyPopper, Sparkles, Users, Wrench } from "lucide-react";
 import { SalesChart } from "@/components/dashboard/sales-chart";
+import { CountUp } from "@/components/motion/count-up";
 import { BurnCounter } from "@/components/sales/burn-counter";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,10 +36,10 @@ async function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="animate-rise flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm text-muted-foreground">{today} · {d.dealer}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">{greet} 👋</h1>
+          <h1 className="mt-1 text-4xl md:text-5xl">{greet} <span className="inline-block origin-[70%_70%] animate-[wave_2.2s_ease-in-out_1]">👋</span></h1>
         </div>
         {d.festival && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-sm text-amber-800 dark:text-amber-300">
@@ -48,8 +49,8 @@ async function Dashboard() {
       </div>
 
       {/* Briefing + attention */}
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="border-primary/30 bg-gradient-to-br from-primary/[0.06] to-transparent lg:col-span-3">
+      <div className="stagger grid gap-4 lg:grid-cols-5">
+        <Card className="ai-glow bg-gradient-to-br from-primary/[0.07] via-background to-background ring-0 lg:col-span-3">
           <CardHeader>
             <CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-primary" /> {hour < 12 ? "Morning" : "Today's"} briefing</CardTitle>
             <CardDescription>Written by Claude from today&apos;s numbers across sales, service and stock.</CardDescription>
@@ -77,19 +78,19 @@ async function Dashboard() {
       </div>
 
       {/* KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi href="/inventory" icon={Flame} label="Holding cost of current stock" tone="text-red-600 dark:text-red-400"
           value={<BurnCounter burned={d.stock.burned} perDay={d.stock.burnPerDay} />}
           sub={`Since each bike arrived · now ${inr(d.stock.burnPerDay)}/day across ${d.stock.units} bikes`} />
-        <Kpi href="/service" icon={Wrench} label="Service bay" value={String(d.service.arrived + d.service.awaiting + d.service.working + d.service.ready)}
+        <Kpi href="/service" icon={Wrench} label="Service bay" value={<CountUp value={d.service.arrived + d.service.awaiting + d.service.working + d.service.ready} />}
           sub={`${d.service.awaiting} awaiting customer · ${d.service.working} in work · ${d.service.ready} ready`} />
-        <Kpi href="/leads" icon={Users} label="Open leads" value={String(d.leads.open)}
+        <Kpi href="/leads" icon={Users} label="Open leads" value={<CountUp value={d.leads.open} />}
           sub={`${d.leads.hot} hot · ${d.leads.newToday} new today · ${d.leads.coldRisk} going cold`} />
-        <Kpi href="/bookings" icon={Bike} label="Sold, last 30 days" value={String(d.sales.units30)}
+        <Kpi href="/bookings" icon={Bike} label="Sold, last 30 days" value={<CountUp value={d.sales.units30} />}
           sub={<>{inrShort(d.sales.value30)} ·{" "}<span className={salesDelta >= 0 ? "text-emerald-600" : "text-red-600"}>{salesDelta >= 0 ? "▲" : "▼"} {Math.abs(salesDelta)}% vs previous 30</span></>} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="stagger grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Units sold per week</CardTitle>
@@ -120,7 +121,7 @@ async function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="stagger grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Costliest bikes on the lot</CardTitle>
@@ -169,8 +170,8 @@ async function Briefing() {
     const b = await morningBriefing(d);
     return (
       <div className="space-y-3">
-        <p className="text-base font-medium leading-snug">{b.headline}</p>
-        <ol className="space-y-2">
+        <p className="font-heading text-xl leading-snug tracking-tight">{b.headline}</p>
+        <ol className="stagger space-y-2">
           {b.bullets.map((x, i) => (
             <li key={i}>
               <Link href={x.href} className="group flex items-start gap-3 rounded-lg p-2 -mx-2 hover:bg-background/80">
@@ -213,10 +214,10 @@ function AttentionRow({ a }: { a: Attention }) {
 function Kpi({ href, icon: Icon, label, value, sub, tone }: { href: string; icon: typeof Flame; label: string; value: React.ReactNode; sub: React.ReactNode; tone?: string }) {
   return (
     <Link href={href} className="group">
-      <Card className="h-full transition group-hover:ring-primary/30">
+      <Card className="lift h-full group-hover:ring-primary/30">
         <CardHeader>
           <CardDescription className="flex items-center justify-between">{label}<Icon className="size-4" /></CardDescription>
-          <CardTitle className={cn("text-2xl tabular-nums", tone)}>{value}</CardTitle>
+          <CardTitle className={cn("display-num text-3xl", tone)}>{value}</CardTitle>
           <CardDescription className="text-xs">{sub}</CardDescription>
         </CardHeader>
       </Card>
@@ -236,7 +237,7 @@ function DeskRow({ href, label, n, hint }: { href: string; label: string; n: num
 function BriefingSkeleton() {
   return (
     <div className="space-y-3">
-      <p className="flex items-center gap-2 text-sm text-muted-foreground"><Sparkles className="size-4 animate-pulse text-primary" /> Claude is reading today&apos;s numbers…</p>
+      <p className="flex items-center gap-2 text-sm"><Sparkles className="size-4 animate-pulse text-primary" /> <span className="text-shimmer">Claude is reading today&apos;s numbers…</span></p>
       <Skeleton className="h-5 w-4/5" />
       <Skeleton className="h-4 w-full" />
       <Skeleton className="h-4 w-11/12" />
