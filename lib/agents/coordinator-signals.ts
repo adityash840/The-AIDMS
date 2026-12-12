@@ -159,6 +159,7 @@ export function computeCoordinatorSignals(now = Date.now()): Signal[] {
     `SELECT l.id, c.name, c.language, l.interest, l.assigned_to, l.updated_at, l.stage FROM leads l JOIN customers c ON c.id = l.customer_id
      WHERE l.stage NOT IN ('WON','LOST')`
   );
+  const stale = new Map<string, { name: string; model: string; days: number; leadId: string }[]>();
   for (const l of leads) {
     const it = parseJson<{ fuel?: string; vehicleType?: string; model?: string }>(l.interest, {});
     if (!l.assigned_to) {
@@ -171,16 +172,24 @@ export function computeCoordinatorSignals(now = Date.now()): Signal[] {
         assigneeId: sp.id, assigneeName: sp.name, related: { type: "lead", id: l.id }, payload: { leadId: l.id, staffId: sp.id },
       });
     } else if ((now - new Date(l.updated_at).getTime()) / 864e5 > 5) {
-      const sp = staff.find((s) => s.id === l.assigned_to);
-      if (!sp) continue;
       const days = Math.floor((now - new Date(l.updated_at).getTime()) / 864e5);
-      signals.push({
-        key: `stale:${l.id}`, type: "ASSIGN_TASK", taskType: "FOLLOW_UP", priority: days > 14 ? "HIGH" : "LOW",
-        title: `Follow up with ${l.name} (${it.model ?? "enquiry"}), no contact for ${days} days`,
-        reason: `Lead is in ${l.stage.replace("_", " ").toLowerCase()} with no activity for ${days} days; leads go cold after ~7 days.`,
-        assigneeId: sp.id, assigneeName: sp.name, related: { type: "lead", id: l.id },
-      });
+      const list = stale.get(l.assigned_to) ?? [];
+      list.push({ name: l.name, model: it.model ?? "enquiry", days, leadId: l.id });
+      stale.set(l.assigned_to, list);
     }
+  }
+  // One call list per salesperson instead of a flood of single follow-ups
+  for (const [spId, list] of stale) {
+    const sp = staff.find((s) => s.id === spId);
+    if (!sp) continue;
+    list.sort((a, b) => b.days - a.days);
+    const day = new Date(now).toISOString().slice(0, 10);
+    signals.push({
+      key: `calls:${spId}:${day}`, type: "ASSIGN_TASK", taskType: "FOLLOW_UP", priority: list[0].days > 14 ? "MEDIUM" : "LOW",
+      title: `${sp.name}: call ${list.length} cooling lead${list.length > 1 ? "s" : ""} today`,
+      reason: `${list.map((x) => `${x.name} (${x.model}, ${x.days}d)`).join(", ")}. Leads go cold after ~7 days without contact.`,
+      assigneeId: sp.id, assigneeName: sp.name, related: { type: "lead", id: list[0].leadId }, payload: { leadIds: list.map((x) => x.leadId) },
+    });
   }
 
   // 5) Tomorrow's test rides → service preps the demo bike
@@ -202,6 +211,8 @@ export function computeCoordinatorSignals(now = Date.now()): Signal[] {
     });
   }
 
+  // Customer-facing, time-critical hand-offs first within each priority
   const rank = { HIGH: 0, MEDIUM: 1, LOW: 2 };
-  return signals.sort((a, b) => rank[a.priority] - rank[b.priority]);
+  const typeRank = ["LOUNGE_UPSELL", "PDI", "ASSIGN_BAY", "PLAN_ARRIVAL", "FITMENT", "HSRP_FITMENT", "PREP_TEST_RIDE", "ASSIGN_LEAD", "REBALANCE_BAY", "FOLLOW_UP"];
+  return signals.sort((a, b) => rank[a.priority] - rank[b.priority] || typeRank.indexOf(a.taskType) - typeRank.indexOf(b.taskType));
 }

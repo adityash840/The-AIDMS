@@ -13,9 +13,13 @@ export function evSavings(monthlyKm: number, kmpl: number, r: EvRates) {
   };
 }
 
-/** Old, heavily-ridden petrol bikes are the best EV-switch candidates. */
+/**
+ * EV-switch candidates: petrol bikes old enough that an upgrade is credible
+ * (≥4 years), or ≥2 years old and ridden hard (≥1,500 km/month). Never pitch
+ * an upgrade to someone who bought a bike last year.
+ */
 export function isEvCandidate(v: { fuel_type: string; year: number; monthly_km: number | null }, now = new Date()) {
   if (v.fuel_type !== "PETROL") return false;
   const age = now.getFullYear() - v.year;
-  return age >= 5 || (v.monthly_km ?? 0) >= 1000;
+  return age >= 4 || (age >= 2 && (v.monthly_km ?? 0) >= 1500);
 }

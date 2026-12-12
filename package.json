@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "db:seed": "tsx scripts/seed.ts",
-    "models:download": "tsx scripts/download-models.ts"
+    "models:download": "tsx scripts/download-models.ts",
+    "agents:dry": "tsx scripts/agents-dry-run.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

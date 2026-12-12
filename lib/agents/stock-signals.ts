@@ -97,8 +97,15 @@ export function computeStockSignals(now = Date.now()) {
     s.upliftPct = fest.reduce((m, f) => Math.max(m, f.uplift_pct), 0);
     s.velocityPerDay = 0.5 * (s.sold30 / 30) + 0.3 * (s.sold60 / 60) + 0.2 * (s.sold90 / 90);
     s.daysOfCover = s.velocityPerDay > 0 ? Math.round(s.onHand / s.velocityPerDay) : null;
-    const need = s.velocityPerDay * (lead + COVER_DAYS) * (1 + s.upliftPct / 100) + 0.5 * s.unmetDemand + s.backlog;
+    // If a unit of this SKU is already aging, the unmet-demand leads are matchmaking
+    // targets for that unit, not a reason to buy more.
+    const agingUnit = s.oldestAgeDays >= 60;
+    const need = s.velocityPerDay * (lead + COVER_DAYS) * (1 + s.upliftPct / 100) + (agingUnit ? 0 : 0.5 * s.unmetDemand) + s.backlog;
     s.suggestedQty = Math.max(0, Math.ceil(need) - s.onHand - s.inTransit);
+    if (agingUnit && s.unmetDemand) {
+      s.flags.push("MATCHMAKE_FIRST");
+      s.reasons.push(`A unit has been on the lot ${s.oldestAgeDays} days: run "Find buyers" on it for the ${s.unmetDemand} matching leads before ordering more`);
+    }
 
     if (s.sold90 > 0) s.reasons.push(`Sold ${s.sold30} in 30d / ${s.sold90} in 90d (${s.velocityPerDay.toFixed(2)}/day)`);
     if (s.daysOfCover !== null) s.reasons.push(`${s.onHand} on hand ≈ ${s.daysOfCover} days of cover`);
@@ -112,6 +119,11 @@ export function computeStockSignals(now = Date.now()) {
       s.flags.push("SLOW_MOVER");
       s.suggestedQty = 0;
       s.reasons.push(`Do not reorder: oldest unit ${s.oldestAgeDays} days on the lot`);
+    } else if (s.velocityPerDay < 0.03 && s.backlog === 0 && s.suggestedQty > 0) {
+      // < ~1 sale/month: enquiries alone don't justify tying up floor-plan credit
+      s.flags.push("ORDER_ON_BOOKING");
+      s.suggestedQty = 0;
+      s.reasons.push("Low velocity: order only against a confirmed booking");
     }
   }
 
