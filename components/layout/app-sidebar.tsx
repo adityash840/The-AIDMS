@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import {
-  Bike, Bot, Box, ClipboardCheck, Factory, Gauge, MessageSquareWarning, PackageCheck, Settings, ShieldCheck, Smartphone, Users, Wrench,
+  Bike, Bot, Box, Factory, Gauge, MessageSquareWarning, PackageCheck, ShieldCheck, Smartphone, Users, Wrench,
 } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
@@ -40,8 +40,6 @@ const NAV = [
     label: "Setup",
     items: [
       { href: "/catalogue", label: "Parts & accessories", icon: Box },
-      { href: "/models", label: "3D models", icon: ClipboardCheck },
-      { href: "/settings", label: "Settings", icon: Settings },
     ],
   },
 ];

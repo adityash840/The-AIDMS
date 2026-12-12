@@ -119,7 +119,7 @@ export function CatalogueTables({ parts, labour, accessories, labourRate, gstLab
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-muted-foreground">Charged at {inr(labourRate)}/hour (from settings). Quotes that bill more than the standard time get flagged by the fairness check.</p>
+        <p className="text-xs text-muted-foreground">Charged at the dealer&apos;s labour rate of {inr(labourRate)}/hour. Quotes that bill more than the standard time get flagged by the fairness check.</p>
       </TabsContent>
 
       {/* ---------------- accessories */}

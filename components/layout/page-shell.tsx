@@ -45,14 +45,3 @@ export function GridSkeleton({ cards = 4 }: { cards?: number }) {
     </div>
   );
 }
-
-export function ComingSoon({ what }: { what: string }) {
-  return (
-    <div className="grid place-items-center rounded-xl border border-dashed p-16 text-center">
-      <div>
-        <p className="text-sm font-medium">{what}</p>
-        <p className="mt-1 text-sm text-muted-foreground">Scaffolded, to be built during the hackathon.</p>
-      </div>
-    </div>
-  );
-}

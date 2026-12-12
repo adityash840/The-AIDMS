@@ -274,7 +274,7 @@ CREATE TABLE IF NOT EXISTS disputes (
   ai_evidence      TEXT,
   suggested_action TEXT,
   draft_reply      TEXT,
-  status           TEXT NOT NULL DEFAULT 'OPEN', -- OPEN | UNDER_REVIEW | RESOLVED | ESCALATED
+  status           TEXT NOT NULL DEFAULT 'OPEN', -- OPEN | UNDER_REVIEW | RESOLVED
   sla_due_at       TEXT NOT NULL,
   resolution       TEXT,
   created_at       TEXT NOT NULL

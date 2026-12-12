@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { after } from "next/server";
 import { approveQuote } from "@/lib/service/approve";
-import { createDispute, escalateDispute, triageDispute, type DisputeReason } from "@/lib/service/disputes";
+import { createDispute, triageDispute, type DisputeReason } from "@/lib/service/disputes";
 
 /** Customer approves selected findings (+ accessories); see lib/service/approve.ts. */
 export async function approveQuoteAction(token: string, findingIds: string[], accessoryIds: string[], ackDeclinedSafety: boolean) {
@@ -24,9 +24,4 @@ export async function createDisputeAction(token: string, findingId: string, reas
   } catch (e) {
     return { ok: false as const, error: (e as Error).message };
   }
-}
-
-export async function escalateDisputeAction(disputeId: string) {
-  escalateDispute(disputeId);
-  refresh();
 }

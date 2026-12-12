@@ -37,21 +37,16 @@ async function Disputes() {
      FROM disputes d JOIN quote_lines l ON l.id = d.quote_line_id JOIN findings f ON f.id = l.finding_id
      JOIN quotes q ON q.id = d.quote_id JOIN service_visits v ON v.id = q.visit_id JOIN owned_vehicles o ON o.id = v.owned_vehicle_id
      JOIN customers c ON c.id = o.customer_id LEFT JOIN staff a ON a.id = v.advisor_id
-     ORDER BY d.status IN ('RESOLVED','ESCALATED'), d.created_at DESC`
-  );
-  const advisorStats = all<{ advisor: string; quotes: number; disputes: number; valid: number }>(
-    `SELECT a.name AS advisor, COUNT(DISTINCT q.id) AS quotes, COUNT(DISTINCT d.id) AS disputes, COUNT(DISTINCT CASE WHEN d.ai_verdict = 'VALID' THEN d.id END) AS valid
-     FROM quotes q JOIN service_visits v ON v.id = q.visit_id JOIN staff a ON a.id = v.advisor_id LEFT JOIN disputes d ON d.quote_id = q.id
-     WHERE q.status != 'DRAFT' GROUP BY a.name`
+     ORDER BY d.status = 'RESOLVED', d.created_at DESC`
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-3">
-      <div className="space-y-4 lg:col-span-2">
+    <div className="max-w-4xl">
+      <div className="space-y-4">
         {rows.length === 0 && <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">No disputes yet. Customers can raise one from any line on their quote.</div>}
         {rows.map((d) => {
           const ev = parseJson<{ evidence?: string[]; manager_note?: string; reply_en?: string }>(d.ai_evidence, {});
-          const overdue = !["RESOLVED", "ESCALATED"].includes(d.status) && new Date(d.sla_due_at).getTime() < Date.now();
+          const overdue = d.status !== "RESOLVED" && new Date(d.sla_due_at).getTime() < Date.now();
           const minsLeft = Math.round((new Date(d.sla_due_at).getTime() - Date.now()) / 6e4);
           return (
             <Card key={d.id} className={cn(d.status === "RESOLVED" && "opacity-75")}>
@@ -72,7 +67,7 @@ async function Disputes() {
                   <p><span className="font-medium">{REASON[d.reason]}</span> · on “{d.line_desc}” ({inr(d.line_total)})</p>
                   {d.comment && <p className="mt-1 text-muted-foreground">“{d.comment}”</p>}
                 </div>
-                {!["RESOLVED", "ESCALATED"].includes(d.status) && (
+                {d.status !== "RESOLVED" && (
                   <p className={cn("flex items-center gap-1.5 text-xs", overdue ? "text-red-600" : "text-muted-foreground")}>
                     <Clock className="size-3.5" /> {overdue ? `SLA breached by ${-minsLeft} min` : `${minsLeft} min left to respond`}
                   </p>
@@ -89,8 +84,6 @@ async function Disputes() {
                 )}
                 {d.status === "RESOLVED" ? (
                   <p className="rounded-lg bg-emerald-500/10 p-3"><span className="font-medium">Reply sent:</span> {d.resolution}</p>
-                ) : d.status === "ESCALATED" ? (
-                  <p className="rounded-lg bg-red-500/10 p-3 text-red-700">Customer escalated this to the manufacturer.</p>
                 ) : (
                   <DisputeResolver id={d.id} suggested={d.suggested_action} draft={d.draft_reply} triaged={!!d.ai_verdict} />
                 )}
@@ -103,25 +96,6 @@ async function Disputes() {
           );
         })}
       </div>
-
-      <Card className="h-fit">
-        <CardHeader>
-          <CardTitle>Quote trust by advisor</CardTitle>
-          <CardDescription>Disputes the AI found valid point to over-quoting.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          {advisorStats.length === 0 && <p className="text-muted-foreground">No quotes sent yet.</p>}
-          {advisorStats.map((a) => {
-            const trust = a.quotes ? Math.round(100 - (a.valid / a.quotes) * 100) : 100;
-            return (
-              <div key={a.advisor} className="flex items-center justify-between gap-2">
-                <span>{a.advisor}<span className="block text-xs text-muted-foreground">{a.quotes} quotes · {a.disputes} disputes · {a.valid} upheld</span></span>
-                <span className={cn("font-semibold tabular-nums", trust >= 90 ? "text-emerald-600" : trust >= 70 ? "text-amber-600" : "text-red-600")}>{trust}%</span>
-              </div>
-            );
-          })}
-        </CardContent>
-      </Card>
     </div>
   );
 }

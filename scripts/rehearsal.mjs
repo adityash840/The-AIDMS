@@ -295,7 +295,7 @@ await step("Tracker: Meera HSRP (Marathi, phone)", async () => {
   await mobile.goto(`${BASE}/track/meera-demo?lang=mr`);
   await mobile.getByText("HSRP नंबर प्लेट").first().waitFor();
 }, mobile);
-for (const [name, url] of [["Bookings", "/bookings"], ["Catalogue", "/catalogue"], ["3D models", "/models"], ["Settings", "/settings"], ["Dashboard after the run", "/"]]) {
+for (const [name, url] of [["Bookings", "/bookings"], ["Catalogue", "/catalogue"], ["Dashboard after the run", "/"]]) {
   await step(`Page: ${name}`, async () => { await page.goto(`${BASE}${url}`); await page.locator("h1").first().waitFor(); });
 }
 

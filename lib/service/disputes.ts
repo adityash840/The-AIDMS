@@ -107,7 +107,3 @@ export function resolveDispute(disputeId: string, action: Resolution, reply: str
   }
   run("UPDATE disputes SET status = 'RESOLVED', resolution = ? WHERE id = ?", reply, disputeId);
 }
-
-export function escalateDispute(disputeId: string) {
-  run("UPDATE disputes SET status = 'ESCALATED' WHERE id = ? AND status IN ('OPEN','UNDER_REVIEW','RESOLVED')", disputeId);
-}

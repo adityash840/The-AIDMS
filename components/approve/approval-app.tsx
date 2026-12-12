@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, BadgeCheck, CheckCircle2, ChevronDown, Flag, Loader2, Lock, Plus, ShieldCheck, Sparkles, Wrench, XCircle } from "lucide-react";
 import { toast } from "sonner";
-import { approveQuoteAction, createDisputeAction, escalateDisputeAction } from "@/app/approve/[token]/actions";
+import { approveQuoteAction, createDisputeAction } from "@/app/approve/[token]/actions";
 import dynamic from "next/dynamic";
 import { BikeDiagram } from "@/components/approve/bike-diagram";
 import { Gauge } from "@/components/motion/gauge";
@@ -213,9 +213,6 @@ export function ApprovalApp({ view }: { view: ApprovalView }) {
                         </button>
                         {!locked && !disp && f.lines.length > 0 && (
                           <button onClick={() => setDisputeFor(f)} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"><Flag className="size-3.5" /> {s("approve.dispute")}</button>
-                        )}
-                        {disp && disp.status !== "ESCALATED" && disp.status === "RESOLVED" && (
-                          <button onClick={() => start(() => escalateDisputeAction(disp.id))} className="text-xs text-muted-foreground underline">{s("approve.dispute.escalate")}</button>
                         )}
                       </div>
                     </div>

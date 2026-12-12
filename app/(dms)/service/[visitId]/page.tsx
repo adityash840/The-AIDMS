@@ -160,7 +160,7 @@ async function Visit({ params }: { params: PageProps<"/service/[visitId]">["para
                           ? "Sent to the customer. Need a change? Edit it and re-send: they get the revised quote with what changed."
                           : quote.status === "DECLINED"
                           ? "The customer declined all repairs. If they change their mind, revise the quote and send it again."
-                          : "OEM list prices, OEM standard labour times, GST from settings."}
+                          : "OEM list prices, OEM standard labour times and GST."}
                     </CardDescription>
                   </div>
                   {editable && <SendQuoteMenu visitId={v.id} blocked={flaggedLines.length} />}

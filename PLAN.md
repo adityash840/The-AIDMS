@@ -10,7 +10,7 @@ Solo, 12-hour hackathon build. Multi-brand dealer group (Bajaj · TVS · Yamaha 
 |---|---|---|
 | 1 | **Smart inspection → customer approval → auto job card.** The mechanic taps the 3D bike or speaks; the AI ranks findings by criticality; the customer gets a link with ranked repairs, coverage badges (free/paid/warranty) and accessory picks; approval creates the job card | Service (hero) |
 | 2 | **Transparent quote.** Per line: part no., OEM list price, labour hours × rate vs OEM standard time, tax, coverage deductions, genuine/aftermarket toggle, fair-price badge, "no surprise" price lock, versioned quotes with diff, PDF. **Advisor-editable** (qty/price/hours/cover inline, add catalogue part / labour / custom charge, remove items, or skip AI and write it manually); editing a sent quote makes v2 and the customer sees "We revised your quote". **Direct send**: WhatsApp / SMS / copy link with a pre-written message in the customer's language | Service |
-| 3 | **Dispute a bad quote.** The customer flags a line (price high / not needed / didn't ask / unclear); the AI triages it against evidence (list price, std time, service history, mechanic notes) and the manager resolves it in one click (revise → v2 with diff). SLA timer, OEM escalation, advisor trust score. Pre-send fairness check catches bad quotes early | Service |
+| 3 | **Dispute a bad quote.** The customer flags a line (price high / not needed / didn't ask / unclear); the AI triages it against evidence (list price, std time, service history, mechanic notes) and the manager resolves it in one click (revise → v2 with diff). SLA timer. Pre-send fairness check catches bad quotes early | Service |
 | 4 | **3D bike** (react-three-fiber) with pulsing severity hotspots, linked to quote lines; 2D SVG fallback | UI |
 | 5 | Warranty claim writer (3C: Complaint → Cause → Correction) + rejection-risk check | OEM |
 | 6 | Service-to-sales bridge: old bike + big bill → **petrol-to-EV savings calculator** → lead | Bridge |
@@ -27,7 +27,7 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 
 **Golden rule:** code does the maths, prices and rules. The LLM only understands, suggests and writes.
 
-**Cut order if behind:** what-if slider → visit Q&A chat → 3D fly-to/X-ray → advisor trust score → matchmaking messages → AI accessory picks.
+**Cut order if behind:** what-if slider → visit Q&A chat → 3D fly-to/X-ray → matchmaking messages → AI accessory picks.
 
 ## Demo story: Rahul's 6-year-old Pulsar (`visit_rahul`, token `rahul-demo`)
 1. **Service bay → Rahul's Pulsar** (`/service/visit_rahul`). Flag: front brake *Critical*, chain, forks, rear tyre, clutch cable, engine *Attn*. Speak or type: *"Front pad khatam, chain sprocket kit change, fork seal leak, rear tyre crack, clutch cable frayed. Engine oil kaala hai, engine flush bhi kar do."* → **Analyse with AI** (core findings first; translations + accessory picks finish in the background before you press Send).
@@ -69,7 +69,7 @@ Agents = **rules compute signals → Claude reviews/ranks/writes → humans appr
 - **Next.js 16.5 with `cacheComponents`.** DB reads are synchronous (`node:sqlite`), so every Server Component that reads the DB must `await connection()` and sit inside `<Suspense>`. `PageShell` (`components/layout/page-shell.tsx`) provides the boundary and skeleton. Docs: `node_modules/next/dist/docs/`.
 - **DB:** built-in `node:sqlite` (no Prisma or native build). `lib/db.ts` → `all/get/run/insert/tx/parseJson/settingNum`. Schema: `db/schema.sql`. Reset: `npm run db:seed`.
 - **UI:** shadcn `base-nova` style = **Base UI**, not Radix. Use the `render={<Link href=… />}` prop instead of `asChild`.
-- **3D:** `three` + `@react-three/fiber` v9 + `drei` v10 (React 19). Hotspots: `model3d.hotspots` JSON, placed with the click-to-place tool on `/models`.
+- **3D:** `three` + `@react-three/fiber` v9 + `drei` v10 (React 19). Hotspots: `model3d.hotspots` JSON. (The `/models` checking page was removed for the demo; restore it from git history to re-check hotspot positions.)
 - **AI:** Claude via the official `@anthropic-ai/sdk`, model `claude-haiku-5-5` (fast + low cost; set `LLM_MODEL=claude-opus-5-5` in `.env.local` to switch back), wrapped in `lib/llm.ts` → `structured({ system, prompt, schema, effort })` returns Zod-typed output, cached in `ai_cache`, with the server-side refusal fallback on models that support it (not Haiku). Key lives in `.env.local` (`ANTHROPIC_API_KEY`, git-ignored). `npm run llm:smoke` checks the key.
 - **Scripts:** `db:seed`, `models:download` (needs `SKETCHFAB_API_TOKEN`), `agents:dry`, `llm:smoke`.
 - **Credits:** every 3D model is CC-BY; show `model3d.credit` on a credits page/footer. Footer disclaimer: *"Demo project, not affiliated with any OEM."*
